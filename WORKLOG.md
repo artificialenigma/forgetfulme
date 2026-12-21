@@ -205,7 +205,7 @@ Dashboard presentation update pushed as `a15e514`.
 
 ### 28. User — inspect and integrate Archive Manager
 
-> check /Users/fa-001524/Documents/protos/internetarchivemanager and possible bring that function as a service in this stack?
+> check ~/Documents/protos/internetarchivemanager and possible bring that function as a service in this stack?
 
 ### 29. Assistant — Archive Desk companion
 

@@ -34,7 +34,7 @@ UP-06 now has10k four-reader/full-scan search p95709ms and during-scan PDF2476ms
 
 ## Preserve and verify
 
-Repository: `/Users/fa-001524/Documents/protos/forgetfulme`. Reference host vault: `/Users/fa-001524/Documents/llm-wiki/llm-wiki`; never rewrite/synchronize it automatically. Runtime stack vault is `/vault`. Keep fixtures on disposable private networks/volumes, without production defaults, live mounts, ports or real providers. Protect notes, reviewed drafts, preferences, evidence boundaries and independent duplicates.
+Repository: `~/Documents/protos/forgetfulme`. Reference host vault: `~/Documents/llm-wiki/llm-wiki`; never rewrite/synchronize it automatically. Runtime stack vault is `/vault`. Keep fixtures on disposable private networks/volumes, without production defaults, live mounts, ports or real providers. Protect notes, reviewed drafts, preferences, evidence boundaries and independent duplicates.
 
 Never print `.env`, saved keys, tokens, raw note contents, private URLs or provider responses in public artifacts. Private ignored backups use restrictive permissions. Do not remove persistent volumes, bypass the rejected external scan, or assume same-image/candidate-empty-state tests prove rollback. Use original key/environment and scoped matched sets for real recovery. Honcho is outside this upgrade scope.
 

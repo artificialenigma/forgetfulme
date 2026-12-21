@@ -4,7 +4,7 @@ Date: 6 October 2026
 
 ## Scope and method
 
-Scanned every Markdown file under `/Users/fa-001524/Documents/llm-wiki/llm-wiki`, including body text, headings, metadata, links, source references and file sizes. Examined representative content and compared requirements against the current app implementation. This is a corpus and product analysis, not an external fact-check of every claim. Word counts are approximate lexical counts and include code and scraped boilerplate. Hidden tool files are excluded from the main totals. No source notes were changed or transmitted to an AI provider.
+Scanned every Markdown file under `~/Documents/llm-wiki/llm-wiki`, including body text, headings, metadata, links, source references and file sizes. Examined representative content and compared requirements against the current app implementation. This is a corpus and product analysis, not an external fact-check of every claim. Word counts are approximate lexical counts and include code and scraped boilerplate. Hidden tool files are excluded from the main totals. No source notes were changed or transmitted to an AI provider.
 
 ## Corpus statistics
 
