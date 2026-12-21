@@ -1,0 +1,12 @@
+{
+  "image": "sha256:3e099e0a5b4ab2eb7c8e20d64be06d34ab626f4f36a2ec450f01e1d4bb1b7745",
+  "previous_image": "sha256:35eabc8e6da154873a6846bf95e6d11bb5bb1a97d129fa3d1efad21ba8bf81fe",
+  "retained_stopped_container": "forgetfulme-rollout-test-b90be9edc9fb-crawler-rollback-20261010T091258445297Z",
+  "private_backup": "crawler-upgrade-20261010T091258445297Z",
+  "ports_networks_preserved": true,
+  "legacy_config_environment_preserved": false,
+  "modern_auth_and_config_migration": true,
+  "worker_health_route": true,
+  "worker_left_stopped_for_app_rollout": false,
+  "rollback": "original stopped container retained; automatic recovery on deployment failure"
+}

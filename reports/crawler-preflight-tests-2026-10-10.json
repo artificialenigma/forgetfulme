@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "shape": "legacy",
+      "preflight": "passed",
+      "read_only": true
+    },
+    {
+      "shape": "unknown",
+      "preflight": "rejected",
+      "read_only": true
+    }
+  ],
+  "limits": "Stopped legacy/unknown launch-shape recognition and refusal; not a legacy-runtime upgrade matrix."
+}

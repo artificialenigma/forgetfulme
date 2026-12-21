@@ -71,7 +71,7 @@ services:
 
   test-runner:
     <<: *test-app
-    command: [python, -]
+    command: [python, "-"]
 
 networks:
   isolated:

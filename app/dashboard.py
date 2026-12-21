@@ -20,25 +20,38 @@ def badge(text, tone='good'):
 def render(state):
     now = datetime.now(timezone.utc)
     services = {item['service']: item for item in state['services']}
-    healthy = sum(bool(services.get(name, {}).get('healthy')) for name in ('worker', 'scheduler'))
+    roles = [
+        ('worker', 'Worker', 'Captures pages and exports vault notes'),
+        ('wiki-worker', 'Wiki worker', 'Publishes source records and runs the AI queue'),
+        ('library-worker', 'Library worker', 'Indexes notes and extracts selected PDFs'),
+        ('scheduler', 'Scheduler', 'Schedules maintenance every minute'),
+    ]
+    healthy = sum(bool(services.get(name, {}).get('healthy')) for name, _, _ in roles)
     service_rows = []
     for name, description in [('Webapp', 'Dashboard and API'), ('Database', 'Persistent archive storage')]:
         service_rows.append(f'<tr><th scope="row"><strong>{name}</strong><small>{description}</small></th><td>{badge("Connected")}</td><td><span class="muted">Checked on this page load</span></td></tr>')
-    for key, name, description in [('worker', 'Worker', 'Captures pages and exports vault notes'), ('scheduler', 'Scheduler', 'Schedules maintenance every minute')]:
+    for key, name, description in roles:
         item = services.get(key)
         current = bool(item and item['healthy'])
         seen = timestamp(item['last_seen']) if item else 'No heartbeat received'
         age = max(0, int((now - item['last_seen']).total_seconds())) if item else None
         service_rows.append(f'<tr><th scope="row"><strong>{name}</strong><small>{description}</small></th><td>{badge("Healthy" if current else "Needs attention", "good" if current else "warn")}</td><td><span>{seen}</span><small>{str(age) + " seconds ago" if age is not None else "Waiting for service"}</small></td></tr>')
+    crawler=services.get('crawler')
+    crawler_state=(crawler.get('details') or {}).get('state','unavailable') if crawler else 'unavailable'
+    if crawler and not crawler.get('healthy'):crawler_state='stale'
+    crawler_labels={'available':'Available','not_configured':'Not configured','authentication_failed':'Authentication failed','unavailable':'Unavailable','stale':'Check is stale'}
+    crawler_ok=crawler_state in ('available','not_configured')
+    service_rows.append('<tr><th scope="row"><strong>Page extraction</strong><small>Crawl4AI dependency</small></th><td>'+badge(crawler_labels.get(crawler_state,'Unavailable'),'good' if crawler_ok else 'warn')+'</td><td>'+('Last checked '+timestamp(crawler['last_seen']) if crawler else 'Waiting for capture worker check')+'</td></tr>')
     recent_rows = []
     for job in state['recent_jobs']:
         complete = job['completed_at'] is not None
         recent_rows.append(f'<tr><td class="job-id">#{job["id"]}</td><th scope="row">Maintenance</th><td>{timestamp(job["created_at"])}</td><td>{badge("Completed" if complete else "Queued", "neutral" if complete else "warn")}</td></tr>')
     if not recent_rows:
         recent_rows.append('<tr><td colspan="4" class="empty">No jobs yet. The scheduler will add the first maintenance job shortly.</td></tr>')
+    all_healthy = healthy == len(roles) and crawler_ok
     body = Template((Path(__file__).parent / 'dashboard.html').read_text()).substitute(
-        updated=timestamp(now), overview=badge('All services connected' if healthy == 2 else 'Check background services', 'good' if healthy == 2 else 'warn'),
-        healthy=str(healthy + 2), pending=f'{state["jobs"]["pending"]:,}', completed=f'{state["jobs"]["completed"]:,}',
+        updated=timestamp(now), overview=badge('Core services connected' if all_healthy else 'Check capture/background services', 'good' if all_healthy else 'warn'),
+        healthy=str(healthy + 2), service_count=str(len(roles) + 2), pending=f'{state["jobs"]["pending"]:,}', completed=f'{state["jobs"]["completed"]:,}',
         service_rows=''.join(service_rows), job_rows=''.join(recent_rows),
     )
 

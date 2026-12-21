@@ -1,0 +1,1060 @@
+{
+  "image": "sha256:3e099e0a5b4ab2eb7c8e20d64be06d34ab626f4f36a2ec450f01e1d4bb1b7745",
+  "offline": true,
+  "runtime": {
+    "python": "3.12.14",
+    "architecture": "aarch64",
+    "python_distributions": [
+      [
+        "Crawl4AI",
+        "0.9.4"
+      ],
+      [
+        "Deprecated",
+        "1.3.1"
+      ],
+      [
+        "Jinja2",
+        "3.1.6"
+      ],
+      [
+        "MarkupSafe",
+        "3.0.3"
+      ],
+      [
+        "PyJWT",
+        "2.14.0"
+      ],
+      [
+        "PyYAML",
+        "6.0.3"
+      ],
+      [
+        "Pygments",
+        "2.21.0"
+      ],
+      [
+        "aiofiles",
+        "25.1.0"
+      ],
+      [
+        "aiohappyeyeballs",
+        "2.7.1"
+      ],
+      [
+        "aiohttp",
+        "3.14.3"
+      ],
+      [
+        "aiosignal",
+        "1.4.0"
+      ],
+      [
+        "aiosqlite",
+        "0.22.1"
+      ],
+      [
+        "alphashape",
+        "1.3.1"
+      ],
+      [
+        "annotated-doc",
+        "0.0.5"
+      ],
+      [
+        "annotated-types",
+        "0.8.0"
+      ],
+      [
+        "anyio",
+        "4.14.2"
+      ],
+      [
+        "attrs",
+        "26.1.0"
+      ],
+      [
+        "beautifulsoup4",
+        "4.15.0"
+      ],
+      [
+        "brotli",
+        "1.2.0"
+      ],
+      [
+        "certifi",
+        "2026.7.22"
+      ],
+      [
+        "cffi",
+        "2.1.1"
+      ],
+      [
+        "chardet",
+        "5.2.0"
+      ],
+      [
+        "charset-normalizer",
+        "3.5.1"
+      ],
+      [
+        "click",
+        "8.5.0"
+      ],
+      [
+        "click-log",
+        "0.4.0"
+      ],
+      [
+        "cloudpickle",
+        "3.1.2"
+      ],
+      [
+        "cryptography",
+        "50.0.1"
+      ],
+      [
+        "cssselect",
+        "1.5.0"
+      ],
+      [
+        "defusedxml",
+        "0.7.1"
+      ],
+      [
+        "dnspython",
+        "2.8.0"
+      ],
+      [
+        "email_validator",
+        "2.2.0"
+      ],
+      [
+        "fake-useragent",
+        "2.2.0"
+      ],
+      [
+        "fastapi",
+        "0.136.3"
+      ],
+      [
+        "fastuuid",
+        "0.14.0"
+      ],
+      [
+        "filelock",
+        "4.0.1"
+      ],
+      [
+        "frozenlist",
+        "1.8.0"
+      ],
+      [
+        "fsspec",
+        "2026.9.0"
+      ],
+      [
+        "greenlet",
+        "3.5.6"
+      ],
+      [
+        "gunicorn",
+        "26.2.0"
+      ],
+      [
+        "h11",
+        "0.16.0"
+      ],
+      [
+        "h2",
+        "4.4.1"
+      ],
+      [
+        "hf-xet",
+        "1.6.0"
+      ],
+      [
+        "hpack",
+        "4.2.0"
+      ],
+      [
+        "httpcore",
+        "1.0.9"
+      ],
+      [
+        "httpcore2",
+        "2.13.1"
+      ],
+      [
+        "httpx",
+        "0.28.1"
+      ],
+      [
+        "httpx-sse",
+        "0.4.3"
+      ],
+      [
+        "httpx2",
+        "2.13.1"
+      ],
+      [
+        "huggingface_hub",
+        "1.32.0"
+      ],
+      [
+        "humanize",
+        "4.16.0"
+      ],
+      [
+        "hyperframe",
+        "6.1.0"
+      ],
+      [
+        "idna",
+        "3.20"
+      ],
+      [
+        "importlib_metadata",
+        "9.0.1"
+      ],
+      [
+        "jiter",
+        "0.17.0"
+      ],
+      [
+        "joblib",
+        "1.6.0"
+      ],
+      [
+        "jsonschema",
+        "4.26.0"
+      ],
+      [
+        "jsonschema-specifications",
+        "2025.9.1"
+      ],
+      [
+        "lark",
+        "1.3.1"
+      ],
+      [
+        "limits",
+        "5.8.0"
+      ],
+      [
+        "lxml",
+        "6.1.3"
+      ],
+      [
+        "markdown-it-py",
+        "4.2.0"
+      ],
+      [
+        "mcp",
+        "1.30.0"
+      ],
+      [
+        "mdurl",
+        "0.1.2"
+      ],
+      [
+        "multidict",
+        "6.9.1"
+      ],
+      [
+        "networkx",
+        "3.7"
+      ],
+      [
+        "nltk",
+        "3.10.3"
+      ],
+      [
+        "numpy",
+        "2.5.3"
+      ],
+      [
+        "openai",
+        "3.19.0"
+      ],
+      [
+        "packaging",
+        "26.3"
+      ],
+      [
+        "patchright",
+        "1.63.0"
+      ],
+      [
+        "pillow",
+        "12.3.0"
+      ],
+      [
+        "pip",
+        "26.2.1"
+      ],
+      [
+        "playwright",
+        "1.63.0"
+      ],
+      [
+        "playwright-stealth",
+        "2.0.3"
+      ],
+      [
+        "prometheus-fastapi-instrumentator",
+        "8.1.0"
+      ],
+      [
+        "prometheus_client",
+        "0.26.0"
+      ],
+      [
+        "propcache",
+        "0.5.4"
+      ],
+      [
+        "psutil",
+        "7.2.2"
+      ],
+      [
+        "pyOpenSSL",
+        "26.4.0"
+      ],
+      [
+        "pycparser",
+        "3.0"
+      ],
+      [
+        "pydantic",
+        "2.13.5"
+      ],
+      [
+        "pydantic-settings",
+        "2.15.0"
+      ],
+      [
+        "pydantic_core",
+        "2.46.5"
+      ],
+      [
+        "pyee",
+        "13.0.1"
+      ],
+      [
+        "pypdf",
+        "6.19.0"
+      ],
+      [
+        "python-dotenv",
+        "1.2.3"
+      ],
+      [
+        "python-multipart",
+        "0.0.32"
+      ],
+      [
+        "rank-bm25",
+        "0.2.2"
+      ],
+      [
+        "redis",
+        "8.1.0"
+      ],
+      [
+        "referencing",
+        "0.37.0"
+      ],
+      [
+        "regex",
+        "2026.9.10"
+      ],
+      [
+        "requests",
+        "2.34.2"
+      ],
+      [
+        "rich",
+        "15.0.0"
+      ],
+      [
+        "rpds-py",
+        "2026.6.3"
+      ],
+      [
+        "rtree",
+        "1.4.1"
+      ],
+      [
+        "scipy",
+        "1.18.1"
+      ],
+      [
+        "shapely",
+        "2.1.2"
+      ],
+      [
+        "slowapi",
+        "0.1.9"
+      ],
+      [
+        "sniffio",
+        "1.3.1"
+      ],
+      [
+        "snowballstemmer",
+        "2.2.0"
+      ],
+      [
+        "soupsieve",
+        "2.9.2"
+      ],
+      [
+        "sse-starlette",
+        "2.2.1"
+      ],
+      [
+        "starlette",
+        "1.7.0"
+      ],
+      [
+        "supervisor",
+        "4.3.0"
+      ],
+      [
+        "tiktoken",
+        "0.14.0"
+      ],
+      [
+        "tokenizers",
+        "0.23.2"
+      ],
+      [
+        "tqdm",
+        "4.70.1"
+      ],
+      [
+        "trimesh",
+        "5.1.0"
+      ],
+      [
+        "truststore",
+        "0.10.4"
+      ],
+      [
+        "typing-inspection",
+        "0.4.4"
+      ],
+      [
+        "typing_extensions",
+        "4.16.0"
+      ],
+      [
+        "unclecode-litellm",
+        "1.81.13"
+      ],
+      [
+        "urllib3",
+        "2.8.0"
+      ],
+      [
+        "uvicorn",
+        "0.53.0"
+      ],
+      [
+        "websockets",
+        "17.1"
+      ],
+      [
+        "wrapt",
+        "2.4.1"
+      ],
+      [
+        "xxhash",
+        "3.8.1"
+      ],
+      [
+        "yarl",
+        "1.25.1"
+      ],
+      [
+        "zipp",
+        "4.1.0"
+      ]
+    ],
+    "os_packages": [
+      "adduser 3.134 all",
+      "adwaita-icon-theme 43-1 all",
+      "apt 2.6.1 arm64",
+      "at-spi2-common 2.46.0-5 all",
+      "base-files 12.4+deb12u15 arm64",
+      "base-passwd 3.6.1 arm64",
+      "bash 5.2.15-2+b13 arm64",
+      "binutils 2.40-2 arm64",
+      "binutils-aarch64-linux-gnu 2.40-2 arm64",
+      "binutils-common 2.40-2 arm64",
+      "bsdutils 1:2.38.1-5+deb12u3 arm64",
+      "build-essential 12.9 arm64",
+      "bzip2 1.0.8-5+b1 arm64",
+      "ca-certificates 20250419~deb12u1 all",
+      "cmake 3.25.1-1 arm64",
+      "cmake-data 3.25.1-1 all",
+      "coreutils 9.1-1 arm64",
+      "cpp 4:12.2.0-3 arm64",
+      "cpp-12 12.2.0-14+deb12u1 arm64",
+      "curl 7.88.1-10+deb12u15 arm64",
+      "dash 0.5.12-2 arm64",
+      "dbus 1.14.10-1~deb12u1 arm64",
+      "dbus-bin 1.14.10-1~deb12u1 arm64",
+      "dbus-daemon 1.14.10-1~deb12u1 arm64",
+      "dbus-session-bus-common 1.14.10-1~deb12u1 all",
+      "dbus-system-bus-common 1.14.10-1~deb12u1 all",
+      "dbus-user-session 1.14.10-1~deb12u1 arm64",
+      "dconf-gsettings-backend 0.40.0-4 arm64",
+      "dconf-service 0.40.0-4 arm64",
+      "debconf 1.5.82 all",
+      "debian-archive-keyring 2023.3+deb12u2 all",
+      "debianutils 5.7-0.5~deb12u1 arm64",
+      "dictionaries-common 1.29.5 all",
+      "diffutils 1:3.8-4 arm64",
+      "dirmngr 2.2.40-1.1+deb12u2 arm64",
+      "dmsetup 2:1.02.185-2 arm64",
+      "dpkg 1.21.23 arm64",
+      "dpkg-dev 1.21.23 all",
+      "e2fsprogs 1.47.0-2+b2 arm64",
+      "emacsen-common 3.0.5 all",
+      "findutils 4.9.0-4 arm64",
+      "fontconfig 2.14.1-4 arm64",
+      "fontconfig-config 2.14.1-4 arm64",
+      "fonts-dejavu-core 2.37-6 all",
+      "fonts-freefont-ttf 20120503-10 all",
+      "fonts-ipafont-gothic 00303-23 all",
+      "fonts-liberation 1:1.07.4-11 all",
+      "fonts-noto-color-emoji 2.042-0+deb12u1 all",
+      "fonts-tlwg-loma-otf 1:0.7.3-1 all",
+      "fonts-unifont 1:15.0.01-2 all",
+      "fonts-wqy-zenhei 0.9.45-8 all",
+      "g++ 4:12.2.0-3 arm64",
+      "g++-12 12.2.0-14+deb12u1 arm64",
+      "gcc 4:12.2.0-3 arm64",
+      "gcc-12 12.2.0-14+deb12u1 arm64",
+      "gcc-12-base 12.2.0-14+deb12u1 arm64",
+      "git 1:2.39.5-0+deb12u3 arm64",
+      "git-man 1:2.39.5-0+deb12u3 all",
+      "glib-networking 2.74.0-4 arm64",
+      "glib-networking-common 2.74.0-4 all",
+      "glib-networking-services 2.74.0-4 arm64",
+      "gnupg 2.2.40-1.1+deb12u2 all",
+      "gnupg-l10n 2.2.40-1.1+deb12u2 all",
+      "gnupg-utils 2.2.40-1.1+deb12u2 arm64",
+      "gpg 2.2.40-1.1+deb12u2 arm64",
+      "gpg-agent 2.2.40-1.1+deb12u2 arm64",
+      "gpg-wks-client 2.2.40-1.1+deb12u2 arm64",
+      "gpg-wks-server 2.2.40-1.1+deb12u2 arm64",
+      "gpgconf 2.2.40-1.1+deb12u2 arm64",
+      "gpgsm 2.2.40-1.1+deb12u2 arm64",
+      "gpgv 2.2.40-1.1+deb12u2 arm64",
+      "grep 3.8-5 arm64",
+      "gsettings-desktop-schemas 43.0-1 all",
+      "gstreamer1.0-libav 1.22.0-2 arm64",
+      "gstreamer1.0-plugins-bad 1.22.0-4+deb12u7 arm64",
+      "gstreamer1.0-plugins-base 1.22.0-3+deb12u6 arm64",
+      "gstreamer1.0-plugins-good 1.22.0-5+deb12u3 arm64",
+      "gtk-update-icon-cache 3.24.38-2~deb12u3 arm64",
+      "gzip 1.12-1 arm64",
+      "hicolor-icon-theme 0.17-2 all",
+      "hostname 3.23+nmu1 arm64",
+      "hunspell-en-us 1:2020.12.07-2 all",
+      "init-system-helpers 1.65.2+deb12u1 all",
+      "iso-codes 4.15.0-1 all",
+      "libaa1 1.4p5-50 arm64",
+      "libabsl20220623 20220623.1-1+deb12u2 arm64",
+      "libacl1 2.3.1-3 arm64",
+      "libaom3 3.6.0-1+deb12u3 arm64",
+      "libapparmor1 3.0.8-3 arm64",
+      "libapt-pkg6.0 2.6.1 arm64",
+      "libarchive13 3.6.2-1+deb12u5 arm64",
+      "libargon2-1 0~20171227-0.3+deb12u1 arm64",
+      "libasan8 12.2.0-14+deb12u1 arm64",
+      "libasound2 1.2.8-1+b1 arm64",
+      "libasound2-data 1.2.8-1 all",
+      "libaspell15 0.60.8-4+b1 arm64",
+      "libass9 1:0.17.1-1+deb12u1 arm64",
+      "libassuan0 2.5.5-5 arm64",
+      "libasyncns0 0.8-6+b3 arm64",
+      "libatk-bridge2.0-0 2.46.0-5 arm64",
+      "libatk1.0-0 2.46.0-5 arm64",
+      "libatomic1 12.2.0-14+deb12u1 arm64",
+      "libatspi2.0-0 2.46.0-5 arm64",
+      "libattr1 1:2.5.1-4 arm64",
+      "libaudit-common 1:3.0.9-1 all",
+      "libaudit1 1:3.0.9-1 arm64",
+      "libavahi-client3 0.8-10+deb12u1 arm64",
+      "libavahi-common-data 0.8-10+deb12u1 arm64",
+      "libavahi-common3 0.8-10+deb12u1 arm64",
+      "libavc1394-0 0.5.4-5 arm64",
+      "libavcodec59 7:5.1.9-0+deb12u1 arm64",
+      "libavfilter8 7:5.1.9-0+deb12u1 arm64",
+      "libavformat59 7:5.1.9-0+deb12u1 arm64",
+      "libavif15 0.11.1-1+deb12u1 arm64",
+      "libavutil57 7:5.1.9-0+deb12u1 arm64",
+      "libbinutils 2.40-2 arm64",
+      "libblkid1 2.38.1-5+deb12u3 arm64",
+      "libbluray2 1:1.3.4-1 arm64",
+      "libbrotli1 1.0.9-2+b6 arm64",
+      "libbs2b0 3.1.0+dfsg-7 arm64",
+      "libbsd0 0.11.7-2 arm64",
+      "libbz2-1.0 1.0.8-5+b1 arm64",
+      "libc-bin 2.36-9+deb12u14 arm64",
+      "libc-dev-bin 2.36-9+deb12u14 arm64",
+      "libc6 2.36-9+deb12u14 arm64",
+      "libc6-dev 2.36-9+deb12u14 arm64",
+      "libcaca0 0.99.beta20-3+deb12u1 arm64",
+      "libcairo-gobject2 1.16.0-7 arm64",
+      "libcairo-script-interpreter2 1.16.0-7 arm64",
+      "libcairo2 1.16.0-7 arm64",
+      "libcap-ng0 0.8.3-1+b3 arm64",
+      "libcap2 1:2.66-4+deb12u3+b1 arm64",
+      "libcap2-bin 1:2.66-4+deb12u3+b1 arm64",
+      "libcc1-0 12.2.0-14+deb12u1 arm64",
+      "libcdparanoia0 3.10.2+debian-14 arm64",
+      "libchromaprint1 1.5.1-2+b1 arm64",
+      "libcjson1 1.7.15-1+deb12u4 arm64",
+      "libcloudproviders0 0.3.1-2 arm64",
+      "libcodec2-1.0 1.0.5-1 arm64",
+      "libcolord2 1.4.6-2.2 arm64",
+      "libcom-err2 1.47.0-2+b2 arm64",
+      "libcrypt-dev 1:4.4.33-2 arm64",
+      "libcrypt1 1:4.4.33-2 arm64",
+      "libcryptsetup12 2:2.6.1-4~deb12u2 arm64",
+      "libctf-nobfd0 2.40-2 arm64",
+      "libctf0 2.40-2 arm64",
+      "libcups2 2.4.2-3+deb12u9 arm64",
+      "libcurl3-gnutls 7.88.1-10+deb12u15 arm64",
+      "libcurl4 7.88.1-10+deb12u15 arm64",
+      "libdatrie1 0.2.13-2+b1 arm64",
+      "libdav1d6 1.0.0-2+deb12u1 arm64",
+      "libdb5.3 5.3.28+dfsg2-1 arm64",
+      "libdbus-1-3 1.14.10-1~deb12u1 arm64",
+      "libdbus-glib-1-2 0.112-3 arm64",
+      "libdc1394-25 2.2.6-4 arm64",
+      "libdca0 0.0.7-2 arm64",
+      "libdconf1 0.40.0-4 arm64",
+      "libde265-0 1.0.11-1+deb12u3 arm64",
+      "libdebconfclient0 0.270 arm64",
+      "libdecor-0-0 0.1.1-2 arm64",
+      "libdeflate0 1.14-1 arm64",
+      "libdevmapper1.02.1 2:1.02.185-2 arm64",
+      "libdirectfb-1.7-7 1.7.7-11 arm64",
+      "libdpkg-perl 1.21.23 all",
+      "libdrm-amdgpu1 2.4.114-1+b1 arm64",
+      "libdrm-common 2.4.114-1 all",
+      "libdrm-nouveau2 2.4.114-1+b1 arm64",
+      "libdrm-radeon1 2.4.114-1+b1 arm64",
+      "libdrm2 2.4.114-1+b1 arm64",
+      "libdv4 1.0.0-15 arm64",
+      "libdvdnav4 6.1.1-1 arm64",
+      "libdvdread8 6.1.3-1 arm64",
+      "libdw1 0.188-2.1 arm64",
+      "libedit2 3.1-20221030-2 arm64",
+      "libegl-mesa0 22.3.6-1+deb12u2 arm64",
+      "libegl1 1.6.0-1 arm64",
+      "libelf1 0.188-2.1 arm64",
+      "libenchant-2-2 2.3.3-2 arm64",
+      "libepoxy0 1.5.10-1 arm64",
+      "liberror-perl 0.17029-2 all",
+      "libevdev2 1.13.0+dfsg-1 arm64",
+      "libevent-2.1-7 2.1.12-stable-8+deb12u1 arm64",
+      "libexpat1 2.5.0-1+deb12u4 arm64",
+      "libexpat1-dev 2.5.0-1+deb12u4 arm64",
+      "libext2fs2 1.47.0-2+b2 arm64",
+      "libfaad2 2.10.1-1 arm64",
+      "libfdisk1 2.38.1-5+deb12u3 arm64",
+      "libffi8 3.4.4-1 arm64",
+      "libflac12 1.4.2+ds-2 arm64",
+      "libflite1 2.2-5 arm64",
+      "libfluidsynth3 2.3.1-2 arm64",
+      "libfontconfig1 2.14.1-4 arm64",
+      "libfontenc1 1:1.1.4-1 arm64",
+      "libfreeaptx0 0.1.1-2 arm64",
+      "libfreetype6 2.12.1+dfsg-5+deb12u4 arm64",
+      "libfribidi0 1.0.8-2.1 arm64",
+      "libgav1-1 0.18.0-1+b1 arm64",
+      "libgbm1 22.3.6-1+deb12u2 arm64",
+      "libgcc-12-dev 12.2.0-14+deb12u1 arm64",
+      "libgcc-s1 12.2.0-14+deb12u1 arm64",
+      "libgcrypt20 1.10.1-3+deb12u1 arm64",
+      "libgdbm-compat4 1.23-3 arm64",
+      "libgdbm6 1.23-3 arm64",
+      "libgdk-pixbuf-2.0-0 2.42.10+dfsg-1+deb12u4 arm64",
+      "libgdk-pixbuf2.0-common 2.42.10+dfsg-1+deb12u4 all",
+      "libgfortran5 12.2.0-14+deb12u1 arm64",
+      "libgl1 1.6.0-1 arm64",
+      "libgl1-mesa-dri 22.3.6-1+deb12u2 arm64",
+      "libglapi-mesa 22.3.6-1+deb12u2 arm64",
+      "libgles2 1.6.0-1 arm64",
+      "libglib2.0-0 2.74.6-2+deb12u9 arm64",
+      "libglvnd0 1.6.0-1 arm64",
+      "libglx-mesa0 22.3.6-1+deb12u2 arm64",
+      "libglx0 1.6.0-1 arm64",
+      "libgme0 0.6.3-6 arm64",
+      "libgmp10 2:6.2.1+dfsg1-1.1 arm64",
+      "libgnutls30 3.7.9-2+deb12u7 arm64",
+      "libgomp1 12.2.0-14+deb12u1 arm64",
+      "libgpg-error0 1.46-1 arm64",
+      "libgpm2 1.20.7-10+b1 arm64",
+      "libgprofng0 2.40-2 arm64",
+      "libgraphene-1.0-0 1.10.8-1 arm64",
+      "libgraphite2-3 1.3.14-1+deb12u1 arm64",
+      "libgsm1 1.0.22-1 arm64",
+      "libgssapi-krb5-2 1.20.1-2+deb12u5 arm64",
+      "libgssdp-1.6-0 1.6.2-2 arm64",
+      "libgstreamer-gl1.0-0 1.22.0-3+deb12u6 arm64",
+      "libgstreamer-plugins-bad1.0-0 1.22.0-4+deb12u7 arm64",
+      "libgstreamer-plugins-base1.0-0 1.22.0-3+deb12u6 arm64",
+      "libgstreamer1.0-0 1.22.0-2+deb12u1 arm64",
+      "libgtk-3-0 3.24.38-2~deb12u3 arm64",
+      "libgtk-3-common 3.24.38-2~deb12u3 all",
+      "libgtk-4-1 4.8.3+ds-2+deb12u1 arm64",
+      "libgtk-4-common 4.8.3+ds-2+deb12u1 all",
+      "libgudev-1.0-0 237-2 arm64",
+      "libgupnp-1.6-0 1.6.3-1 arm64",
+      "libgupnp-igd-1.0-4 1.2.0-3 arm64",
+      "libharfbuzz-icu0 6.0.0+dfsg-3 arm64",
+      "libharfbuzz0b 6.0.0+dfsg-3 arm64",
+      "libhogweed6 3.8.1-2 arm64",
+      "libhunspell-1.7-0 1.7.1-1 arm64",
+      "libhwasan0 12.2.0-14+deb12u1 arm64",
+      "libhwy1 1.0.3-3+deb12u1 arm64",
+      "libhyphen0 2.8.8-7 arm64",
+      "libice6 2:1.0.10-1 arm64",
+      "libicu72 72.1-3+deb12u1 arm64",
+      "libidn2-0 2.3.3-1+b1 arm64",
+      "libiec61883-0 1.2.0-6+b1 arm64",
+      "libimath-3-1-29 3.1.6-1 arm64",
+      "libinstpatch-1.0-2 1.1.6-1 arm64",
+      "libip4tc2 1.8.9-2 arm64",
+      "libisl23 0.25-1.1 arm64",
+      "libitm1 12.2.0-14+deb12u1 arm64",
+      "libjack-jackd2-0 1.9.21~dfsg-3 arm64",
+      "libjansson4 2.14-2 arm64",
+      "libjbig0 2.1-6.1 arm64",
+      "libjpeg-dev 1:2.1.5-2 arm64",
+      "libjpeg62-turbo 1:2.1.5-2 arm64",
+      "libjpeg62-turbo-dev 1:2.1.5-2 arm64",
+      "libjs-jquery 3.6.1+dfsg+~3.5.14-1 all",
+      "libjs-sphinxdoc 5.3.0-4 all",
+      "libjs-underscore 1.13.4~dfsg+~1.11.4-3 all",
+      "libjson-c5 0.16-2 arm64",
+      "libjson-glib-1.0-0 1.6.6-1 arm64",
+      "libjson-glib-1.0-common 1.6.6-1 all",
+      "libjsoncpp25 1.9.5-4 arm64",
+      "libjxl0.7 0.7.0-10+deb12u1 arm64",
+      "libk5crypto3 1.20.1-2+deb12u5 arm64",
+      "libkate1 0.4.1-11 arm64",
+      "libkeyutils1 1.6.3-2 arm64",
+      "libkmod2 30+20221128-1 arm64",
+      "libkrb5-3 1.20.1-2+deb12u5 arm64",
+      "libkrb5support0 1.20.1-2+deb12u5 arm64",
+      "libksba8 1.6.3-2 arm64",
+      "liblcms2-2 2.14-2+deb12u1 arm64",
+      "libldacbt-enc2 2.0.2.3+git20200429+ed310a0-4 arm64",
+      "libldap-2.5-0 2.5.13+dfsg-5 arm64",
+      "liblerc4 4.0.0+ds-2 arm64",
+      "liblilv-0-0 0.24.14-1 arm64",
+      "libllvm15 1:15.0.6-4+b1 arm64",
+      "liblrdf0 0.6.1-4 arm64",
+      "liblsan0 12.2.0-14+deb12u1 arm64",
+      "libltc11 1.3.2-1 arm64",
+      "liblz4-1 1.9.4-1 arm64",
+      "liblzma5 5.4.1-1+deb12u2 arm64",
+      "liblzo2-2 2.10-2 arm64",
+      "libmanette-0.2-0 0.2.6-3+b1 arm64",
+      "libmbedcrypto7 2.28.3-1 arm64",
+      "libmd0 1.0.4-2 arm64",
+      "libmjpegutils-2.1-0 1:2.1.0+debian-7 arm64",
+      "libmodplug1 1:0.8.9.0-3 arm64",
+      "libmount1 2.38.1-5+deb12u3 arm64",
+      "libmp3lame0 3.100-6 arm64",
+      "libmpc3 1.3.1-1 arm64",
+      "libmpcdec6 2:0.1~r495-2 arm64",
+      "libmpeg2encpp-2.1-0 1:2.1.0+debian-7 arm64",
+      "libmpfr6 4.2.0-1 arm64",
+      "libmpg123-0 1.31.2-1+deb12u1 arm64",
+      "libmplex2-2.1-0 1:2.1.0+debian-7 arm64",
+      "libmysofa1 1.3.1~dfsg0-1 arm64",
+      "libncurses6 6.4-4 arm64",
+      "libncursesw6 6.4-4 arm64",
+      "libneon27 0.32.5-1 arm64",
+      "libnettle8 3.8.1-2 arm64",
+      "libnghttp2-14 1.52.0-1+deb12u3 arm64",
+      "libnice10 0.1.21-1 arm64",
+      "libnorm1 1.5.9+dfsg-2 arm64",
+      "libnotify4 0.8.1-1 arm64",
+      "libnpth0 1.6-3 arm64",
+      "libnsl-dev 1.3.0-2 arm64",
+      "libnsl2 1.3.0-2 arm64",
+      "libnspr4 2:4.35-1 arm64",
+      "libnss3 2:3.87.1-1+deb12u4 arm64",
+      "libnuma1 2.0.16-1 arm64",
+      "libogg0 1.3.5-3 arm64",
+      "libopenal-data 1:1.19.1-2 all",
+      "libopenal1 1:1.19.1-2 arm64",
+      "libopenblas-dev 0.3.21+ds-4 arm64",
+      "libopenblas-pthread-dev 0.3.21+ds-4 arm64",
+      "libopenblas0 0.3.21+ds-4 arm64",
+      "libopenblas0-pthread 0.3.21+ds-4 arm64",
+      "libopenexr-3-1-30 3.1.5-5 arm64",
+      "libopengl0 1.6.0-1 arm64",
+      "libopenh264-7 2.3.1+dfsg-3+deb12u2 arm64",
+      "libopenjp2-7 2.5.0-2+deb12u3 arm64",
+      "libopenmpt0 0.6.9-1 arm64",
+      "libopenni2-0 2.2.0.33+dfsg-15+b1 arm64",
+      "libopus0 1.3.1-3 arm64",
+      "liborc-0.4-0 1:0.4.33-2 arm64",
+      "libp11-kit0 0.24.1-2 arm64",
+      "libpam-modules 1.5.2-6+deb12u2 arm64",
+      "libpam-modules-bin 1.5.2-6+deb12u2 arm64",
+      "libpam-runtime 1.5.2-6+deb12u2 all",
+      "libpam-systemd 252.39-1~deb12u2 arm64",
+      "libpam0g 1.5.2-6+deb12u2 arm64",
+      "libpango-1.0-0 1.50.12+ds-1 arm64",
+      "libpangocairo-1.0-0 1.50.12+ds-1 arm64",
+      "libpangoft2-1.0-0 1.50.12+ds-1 arm64",
+      "libpcre2-8-0 10.42-1+deb12u2 arm64",
+      "libperl5.36 5.36.0-7+deb12u4 arm64",
+      "libpgm-5.3-0 5.3.128~dfsg-2 arm64",
+      "libpixman-1-0 0.42.2-1 arm64",
+      "libpkgconf3 1.8.1-1 arm64",
+      "libplacebo208 4.208.0-3 arm64",
+      "libpng16-16 1.6.39-2+deb12u6 arm64",
+      "libpocketsphinx3 0.8+5prealpha+1-15 arm64",
+      "libpostproc56 7:5.1.9-0+deb12u1 arm64",
+      "libproc2-0 2:4.0.2-3 arm64",
+      "libproxy1v5 0.4.18-1.2 arm64",
+      "libpsl5 0.21.2-1 arm64",
+      "libpulse0 16.1+dfsg1-2+b1 arm64",
+      "libqrencode4 4.1.1-1 arm64",
+      "librabbitmq4 0.11.0-1+deb12u3 arm64",
+      "libraptor2-0 2.0.15-4+deb12u1 arm64",
+      "librav1e0 0.5.1-6 arm64",
+      "libraw1394-11 2.1.2-2 arm64",
+      "libreadline8 8.2-1.3 arm64",
+      "librhash0 1.4.3-3 arm64",
+      "librist4 0.2.7+dfsg-1 arm64",
+      "librsvg2-2 2.54.7+dfsg-1~deb12u1 arm64",
+      "librtmp1 2.4+20151223.gitfa8646d.1-2+b2 arm64",
+      "librubberband2 3.1.2+dfsg0-1 arm64",
+      "libsamplerate0 0.2.2-3 arm64",
+      "libsasl2-2 2.1.28+dfsg-10 arm64",
+      "libsasl2-modules-db 2.1.28+dfsg-10 arm64",
+      "libsbc1 2.0-1 arm64",
+      "libsdl2-2.0-0 2.26.5+dfsg-1 arm64",
+      "libseccomp2 2.5.4-1+deb12u1 arm64",
+      "libsecret-1-0 0.20.5-3 arm64",
+      "libsecret-common 0.20.5-3 all",
+      "libselinux1 3.4-1+b6 arm64",
+      "libsemanage-common 3.4-1 all",
+      "libsemanage2 3.4-1+b5 arm64",
+      "libsensors-config 1:3.6.0-7.1 all",
+      "libsensors5 1:3.6.0-7.1 arm64",
+      "libsepol2 3.4-2.1 arm64",
+      "libserd-0-0 0.30.16-1 arm64",
+      "libshine3 3.1.1-2 arm64",
+      "libshout3 2.4.6-1+b1 arm64",
+      "libslang2 2.3.3-3 arm64",
+      "libsm6 2:1.2.3-1 arm64",
+      "libsmartcols1 2.38.1-5+deb12u3 arm64",
+      "libsnappy1v5 1.1.9-3 arm64",
+      "libsndfile1 1.2.0-1+deb12u1 arm64",
+      "libsndio7.0 1.9.0-0.3+b2 arm64",
+      "libsodium23 1.0.18-1+deb12u1 arm64",
+      "libsord-0-0 0.16.14+git221008-1 arm64",
+      "libsoundtouch1 2.3.2+ds1-1 arm64",
+      "libsoup-3.0-0 3.2.3-0+deb12u2 arm64",
+      "libsoup-3.0-common 3.2.3-0+deb12u2 all",
+      "libsoxr0 0.1.3-4 arm64",
+      "libspandsp2 0.0.6+dfsg-2+b1 arm64",
+      "libspeex1 1.2.1-2 arm64",
+      "libsphinxbase3 0.8+5prealpha+1-16 arm64",
+      "libsqlite3-0 3.40.1-2+deb12u2 arm64",
+      "libsratom-0-0 0.6.14-1 arm64",
+      "libsrt1.5-gnutls 1.5.1-1+deb12u1 arm64",
+      "libsrtp2-1 2.5.0-3 arm64",
+      "libss2 1.47.0-2+b2 arm64",
+      "libssh-gcrypt-4 0.10.6-0+deb12u2 arm64",
+      "libssh2-1 1.10.0-3+deb12u1 arm64",
+      "libssl3 3.0.22-1~deb12u1 arm64",
+      "libstdc++-12-dev 12.2.0-14+deb12u1 arm64",
+      "libstdc++6 12.2.0-14+deb12u1 arm64",
+      "libsvtav1enc1 1.4.1+dfsg-1 arm64",
+      "libswresample4 7:5.1.9-0+deb12u1 arm64",
+      "libswscale6 7:5.1.9-0+deb12u1 arm64",
+      "libsystemd-shared 252.39-1~deb12u2 arm64",
+      "libsystemd0 252.39-1~deb12u2 arm64",
+      "libtag1v5 1.13-2+deb12u1 arm64",
+      "libtag1v5-vanilla 1.13-2+deb12u1 arm64",
+      "libtasn1-6 4.19.0-2+deb12u1 arm64",
+      "libtext-iconv-perl 1.7-8 arm64",
+      "libthai-data 0.1.29-1 all",
+      "libthai0 0.1.29-1 arm64",
+      "libtheora0 1.1.1+dfsg.1-16.1+deb12u1 arm64",
+      "libtiff6 4.5.0-6+deb12u4 arm64",
+      "libtinfo6 6.4-4 arm64",
+      "libtirpc-common 1.3.3+ds-1 all",
+      "libtirpc-dev 1.3.3+ds-1 arm64",
+      "libtirpc3 1.3.3+ds-1 arm64",
+      "libtsan2 12.2.0-14+deb12u1 arm64",
+      "libtwolame0 0.4.0-2 arm64",
+      "libubsan1 12.2.0-14+deb12u1 arm64",
+      "libudev1 252.39-1~deb12u2 arm64",
+      "libudfread0 1.1.2-1 arm64",
+      "libunistring2 1.0-2 arm64",
+      "libunwind8 1.6.2-3 arm64",
+      "libusb-1.0-0 2:1.0.26-1 arm64",
+      "libuuid1 2.38.1-5+deb12u3 arm64",
+      "libuv1 1.44.2-1+deb12u1 arm64",
+      "libv4l-0 1.22.1-5+b2 arm64",
+      "libv4lconvert0 1.22.1-5+b2 arm64",
+      "libva-drm2 2.17.0-1 arm64",
+      "libva-x11-2 2.17.0-1 arm64",
+      "libva2 2.17.0-1 arm64",
+      "libvdpau1 1.5-2 arm64",
+      "libvidstab1.1 1.1.0-2+b1 arm64",
+      "libvisual-0.4-0 0.4.0-19 arm64",
+      "libvo-aacenc0 0.1.3-2 arm64",
+      "libvo-amrwbenc0 0.1.3-2 arm64",
+      "libvorbis0a 1.3.7-1 arm64",
+      "libvorbisenc2 1.3.7-1 arm64",
+      "libvorbisfile3 1.3.7-1 arm64",
+      "libvpx7 1.12.0-1+deb12u5 arm64",
+      "libvulkan1 1.3.239.0-1 arm64",
+      "libwavpack1 5.6.0-1 arm64",
+      "libwayland-client0 1.21.0-1 arm64",
+      "libwayland-cursor0 1.21.0-1 arm64",
+      "libwayland-egl1 1.21.0-1 arm64",
+      "libwayland-server0 1.21.0-1 arm64",
+      "libwebp7 1.2.4-0.2+deb12u1 arm64",
+      "libwebpdemux2 1.2.4-0.2+deb12u1 arm64",
+      "libwebpmux3 1.2.4-0.2+deb12u1 arm64",
+      "libwebrtc-audio-processing1 0.3-1+b1 arm64",
+      "libwildmidi2 0.4.3-1 arm64",
+      "libwoff1 1.0.2-2 arm64",
+      "libx11-6 2:1.8.4-2+deb12u2 arm64",
+      "libx11-data 2:1.8.4-2+deb12u2 all",
+      "libx11-xcb1 2:1.8.4-2+deb12u2 arm64",
+      "libx264-164 2:0.164.3095+gitbaee400-3 arm64",
+      "libx265-199 3.5-2+b1 arm64",
+      "libxau6 1:1.0.9-1 arm64",
+      "libxaw7 2:1.0.14-1 arm64",
+      "libxcb-dri2-0 1.15-1 arm64",
+      "libxcb-dri3-0 1.15-1 arm64",
+      "libxcb-glx0 1.15-1 arm64",
+      "libxcb-present0 1.15-1 arm64",
+      "libxcb-randr0 1.15-1 arm64",
+      "libxcb-render0 1.15-1 arm64",
+      "libxcb-shm0 1.15-1 arm64",
+      "libxcb-sync1 1.15-1 arm64",
+      "libxcb-xfixes0 1.15-1 arm64",
+      "libxcb-xkb1 1.15-1 arm64",
+      "libxcb1 1.15-1 arm64",
+      "libxcomposite1 1:0.4.5-1 arm64",
+      "libxcursor1 1:1.2.1-1 arm64",
+      "libxdamage1 1:1.1.6-1 arm64",
+      "libxdmcp6 1:1.1.2-3 arm64",
+      "libxext6 2:1.3.4-1+b1 arm64",
+      "libxfixes3 1:6.0.0-2 arm64",
+      "libxfont2 1:2.0.6-1+deb12u1 arm64",
+      "libxi6 2:1.8-1+b1 arm64",
+      "libxinerama1 2:1.1.4-3 arm64",
+      "libxkbcommon-x11-0 1.5.0-1 arm64",
+      "libxkbcommon0 1.5.0-1 arm64",
+      "libxkbfile1 1:1.1.0-1 arm64",
+      "libxml2 2.9.14+dfsg-1.3~deb12u6 arm64",
+      "libxmu6 2:1.1.3-3 arm64",
+      "libxpm4 1:3.5.12-1.1+deb12u1 arm64",
+      "libxrandr2 2:1.5.2-2+b1 arm64",
+      "libxrender1 1:0.9.10-1.1 arm64",
+      "libxshmfence1 1.3-1 arm64",
+      "libxslt1.1 1.1.35-1+deb12u4 arm64",
+      "libxss1 1:1.2.3-1 arm64",
+      "libxt6 1:1.2.1-1.1 arm64",
+      "libxtst6 2:1.2.3-1.1 arm64",
+      "libxvidcore4 2:1.3.7-1 arm64",
+      "libxxf86vm1 1:1.1.4-1+b2 arm64",
+      "libxxhash0 0.8.1-1 arm64",
+      "libyajl2 2.1.0-3+deb12u2 arm64",
+      "libyuv0 0.0~git20230123.b2528b0-1 arm64",
+      "libz3-4 4.8.12-3.1 arm64",
+      "libzbar0 0.23.92-7+deb12u1 arm64",
+      "libzimg2 3.0.4+ds1-1 arm64",
+      "libzmq5 4.3.4-6 arm64",
+      "libzstd1 1.5.4+dfsg2-5 arm64",
+      "libzvbi-common 0.2.41-1+deb12u1 all",
+      "libzvbi0 0.2.41-1+deb12u1 arm64",
+      "libzxing2 1.4.0-3+b1 arm64",
+      "linux-libc-dev 6.1.187-1 arm64",
+      "login 1:4.13+dfsg1-1+deb12u2 arm64",
+      "logsave 1.47.0-2+b2 arm64",
+      "make 4.3-4.1 arm64",
+      "mawk 1.3.4.20200120-3.1 arm64",
+      "media-types 10.0.0 all",
+      "mount 2.38.1-5+deb12u3 arm64",
+      "ncurses-base 6.4-4 all",
+      "ncurses-bin 6.4-4 arm64",
+      "netbase 6.4 all",
+      "ocl-icd-libopencl1 2.3.1-1 arm64",
+      "openssl 3.0.22-1~deb12u1 arm64",
+      "passwd 1:4.13+dfsg1-1+deb12u2 arm64",
+      "patch 2.7.6-7 arm64",
+      "perl 5.36.0-7+deb12u4 arm64",
+      "perl-base 5.36.0-7+deb12u4 arm64",
+      "perl-modules-5.36 5.36.0-7+deb12u4 all",
+      "pinentry-curses 1.2.1-1 arm64",
+      "pkg-config 1.8.1-1 arm64",
+      "pkgconf 1.8.1-1 arm64",
+      "pkgconf-bin 1.8.1-1 arm64",
+      "procps 2:4.0.2-3 arm64",
+      "readline-common 8.2-1.3 all",
+      "redis-server 6:8.10.2-1rl1~bookworm1 arm64",
+      "redis-tools 6:8.10.2-1rl1~bookworm1 arm64",
+      "rpcsvc-proto 1.4.3-1 arm64",
+      "sed 4.9-1+deb12u1 arm64",
+      "shared-mime-info 2.2-1 arm64",
+      "systemd 252.39-1~deb12u2 arm64",
+      "systemd-sysv 252.39-1~deb12u2 arm64",
+      "sysvinit-utils 3.06-4 arm64",
+      "tar 1.34+dfsg-1.2+deb12u1 arm64",
+      "timgm6mb-soundfont 1.3-5 all",
+      "tzdata 2026c-0+deb12u1 all",
+      "usr-is-merged 37~deb12u1 all",
+      "util-linux 2.38.1-5+deb12u3 arm64",
+      "util-linux-extra 2.38.1-5+deb12u3 arm64",
+      "wget 1.21.3-1+deb12u1 arm64",
+      "x11-common 1:7.7+23 all",
+      "x11-xkb-utils 7.7+7 arm64",
+      "xfonts-encodings 1:1.0.4-2.2 all",
+      "xfonts-scalable 1:1.0.3-1.3 all",
+      "xfonts-utils 1:7.7+6 arm64",
+      "xkb-data 2.35.1-1 all",
+      "xserver-common 2:21.1.7-3+deb12u13 all",
+      "xvfb 2:21.1.7-3+deb12u13 arm64",
+      "xz-utils 5.4.1-1+deb12u2 arm64",
+      "zlib1g 1:1.2.13.dfsg-1 arm64",
+      "zlib1g-dev 1:1.2.13.dfsg-1 arm64"
+    ],
+    "playwright_node": "v24.21.0",
+    "browser_revisions": [
+      ".links",
+      "chromium-1243",
+      "chromium_headless_shell-1243",
+      "ffmpeg-1011"
+    ],
+    "selected_distribution_source_sha256": {
+      "crawl4ai": "113e9cc4993f1f3efbb377584c14ca233d060e014158e7ab8185a5f993e8bfeb",
+      "unclecode-litellm": "10bcc81675b34934e165e98e1677c250ef7215cde96c0cce13150bf2b0134686",
+      "supervisor": "1a06165c6cd9cd8a749133373a371cca2378c7677f7aa65ff892137c03f304f1"
+    }
+  },
+  "limits": "Runtime inventory is not an advisory scan or proof that future mutable builds reproduce this image."
+}

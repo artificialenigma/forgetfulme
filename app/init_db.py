@@ -40,6 +40,17 @@ CREATE TABLE IF NOT EXISTS browser_visits (
 ALTER TABLE browser_visits ADD COLUMN IF NOT EXISTS obsidian_exported_at timestamptz;
 CREATE INDEX IF NOT EXISTS browser_visits_export_pending ON browser_visits(id) WHERE obsidian_exported_at IS NULL;
 CREATE INDEX IF NOT EXISTS browser_visits_time ON browser_visits(visited_at DESC);
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX IF NOT EXISTS browser_visits_title_trgm ON browser_visits USING gin (title gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS browser_visits_url_trgm ON browser_visits USING gin (url gin_trgm_ops);
+CREATE TABLE IF NOT EXISTS day_notes (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ body text NOT NULL CHECK(length(body) BETWEEN 1 AND 10000),
+ noted_at timestamptz NOT NULL, source text NOT NULL DEFAULT 'web',
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS day_notes_time ON day_notes(noted_at);
+CREATE INDEX IF NOT EXISTS day_notes_body_trgm ON day_notes USING gin (body gin_trgm_ops);
 CREATE TABLE IF NOT EXISTS page_captures (
  url_hash text PRIMARY KEY, url text NOT NULL,
  state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','retry','complete','blocked','failed')),
@@ -90,9 +101,14 @@ ALTER TABLE library_documents ADD COLUMN IF NOT EXISTS source_id text NOT NULL D
 ALTER TABLE library_documents ADD COLUMN IF NOT EXISTS index_version integer NOT NULL DEFAULT 0;
 ALTER TABLE library_documents ADD COLUMN IF NOT EXISTS match_title text NOT NULL DEFAULT '';
 ALTER TABLE library_chunks ADD COLUMN IF NOT EXISTS match_content text NOT NULL DEFAULT '';
+ALTER TABLE library_chunks ADD COLUMN IF NOT EXISTS match_vector tsvector GENERATED ALWAYS AS (to_tsvector('simple',match_content)) STORED;
+ALTER TABLE library_documents ADD COLUMN IF NOT EXISTS match_vector tsvector GENERATED ALWAYS AS (to_tsvector('simple',match_title)) STORED;
+CREATE INDEX IF NOT EXISTS library_cached_match_search ON library_chunks USING gin(match_vector);
+CREATE INDEX IF NOT EXISTS library_title_match_search ON library_documents USING gin(match_vector);
+ALTER TABLE service_status ADD COLUMN IF NOT EXISTS details jsonb NOT NULL DEFAULT '{}';
 ALTER TABLE library_chunks DROP CONSTRAINT IF EXISTS library_chunks_path_fkey;
 ALTER TABLE library_chunks ADD CONSTRAINT library_chunks_path_fkey FOREIGN KEY(path) REFERENCES library_documents(path) ON DELETE CASCADE ON UPDATE CASCADE;
-CREATE INDEX IF NOT EXISTS library_match_search ON library_chunks USING gin(to_tsvector('simple',match_content));
+DROP INDEX IF EXISTS library_match_search;
 CREATE TABLE IF NOT EXISTS library_import_origins (
  path text PRIMARY KEY, imported_at timestamptz NOT NULL DEFAULT now()
 );
@@ -139,6 +155,8 @@ ALTER TABLE library_chunks ADD COLUMN IF NOT EXISTS page_number integer;
 ALTER TABLE wiki_questions ADD COLUMN IF NOT EXISTS project text NOT NULL DEFAULT '';
 ALTER TABLE wiki_questions ADD COLUMN IF NOT EXISTS source_document_id uuid;
 ALTER TABLE wiki_questions ADD COLUMN IF NOT EXISTS retrieval_metadata jsonb NOT NULL DEFAULT '{}';
+ALTER TABLE wiki_questions ADD COLUMN IF NOT EXISTS outcome text NOT NULL DEFAULT 'pending' CHECK(outcome IN ('pending','answered','insufficient_evidence','provider_error','publication_conflict'));
+UPDATE wiki_questions SET outcome=CASE WHEN state='complete' THEN 'answered' WHEN state='failed' THEN 'provider_error' ELSE 'pending' END WHERE outcome='pending' AND state<>'pending';
 ALTER TABLE library_question_status DROP CONSTRAINT IF EXISTS library_question_status_state_check;
 ALTER TABLE library_question_status ADD CONSTRAINT library_question_status_state_check CHECK(state IN ('open','resolved','dismissed'));
 CREATE TABLE IF NOT EXISTS library_health_dismissals (

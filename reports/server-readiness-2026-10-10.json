@@ -1,0 +1,29 @@
+{
+  "compose_overlay": "compose.server.yaml",
+  "synthetic_configuration_validated": true,
+  "hostname": "synthetic .invalid only; real destination not supplied",
+  "ports": [
+    "proxy TCP 80",
+    "proxy TCP 443"
+  ],
+  "database_web_desktop_unpublished": true,
+  "private_database_network": true,
+  "desktop_gateway_auth_present": true,
+  "device_api": "pair/batch/idempotence/validation/revocation passed in isolated device_readiness_test.py",
+  "source_addon_tests": "Chrome queue/import and Safari source privacy/restart/retry tests; native browsers not certified",
+  "external_network_requests": 0,
+  "deployed": false,
+  "remaining": [
+    "Server OS, CPU architecture, hostname and firewall/DNS selection",
+    "HTTPS certificate issuance and external auth/desktop routing proof",
+    "Encrypted off-host recovery transport/destination and full restore on the target",
+    "Chosen real Chrome/Safari versions, install/pair/offline/revoke workflow",
+    "Native Safari conversion/build/signing and user Xcode license acceptance"
+  ],
+  "optional_separate_scope": [
+    "OCR",
+    "semantic search",
+    "GPU/MinerU",
+    "external vault sync"
+  ]
+}

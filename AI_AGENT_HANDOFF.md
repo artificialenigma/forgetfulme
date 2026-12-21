@@ -1,129 +1,43 @@
 # AI agent handoff — Forgetful Me
 
-Prepared: 2026-10-06 (Indian/Maldives, UTC+05:00).
+Reviewed: **2026-10-11 10:37, Indian/Maldives (UTC+05:00)**.
 
-## Task scope
+Read [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md) first, then [UPGRADE_PLAN.md](UPGRADE_PLAN.md) for remaining delivery acceptance. [PLAN.md](PLAN.md) owns confirmed purpose/architecture; [WORKLOG.md](WORKLOG.md) preserves chronological evidence. Do not recreate the old foundations from historical proposals.
 
-The user authorized working on the upgrade and requested a checklist that can always resume where work stopped. Implementation is active. Read **UPGRADE_CHECKLIST.md first** for the current checkpoint, actual validation and deployment status, then follow UPGRADE_PLAN.md. Two deliveries are deployed; current acceptance status is in the checklist. Do not re-request authorization for this upgrade; preserve settings and source notes.
+## Next action
 
-## Read first
+UP-01/02 are complete. The accepted crawler is running healthy with `unless-stopped`; rollout helper modern/stopped/config/idempotence and disposable rollback checks pass. App `forgetfulme-test:5ff05f4295f4` / `be53a8bcc9d1d` is deployed, source fingerprint `7cb22ede1d558bd0394e97181547fb4b6bca48cba430838fc26511a4a14ce309` (41 files). Source baseline is `20e42cc`, delivery uncommitted; preserve all current files. No automatic commit/push.
 
-1. Applicable `AGENTS.md` instructions and current `git status --short` / `git diff`.
-2. `PLAN.md` current-state notice and `UPGRADE_PLAN.md`.
-3. The latest entries in `WORKLOG.md` and `reports/vault-product-analysis-2026-10-06.md`.
-4. `README.md`, `compose.yaml`, `Dockerfile`, `app/init_db.py`, then the files for the chosen delivery.
+Next release gate is UP-03: specific Docker Scout candidate/current-app metadata transmission approval remains pending after another auto-review rejection. Do not invoke external scan merely because the CLI acknowledgement flag exists. Offline manifests/dry-run and candidate matrix against the new app are done; crawler3e099 remains undeployed. Finish runtime/fork/advisory and reproducibility decisions before rollout. For token/config changes use the helper's coordinated stopped-worker path and recreate the worker with the accepted app; never infer a new .env token updated an existing container environment.
 
-Preserve the existing uncommitted changes. Do not reset, clean, overwrite or claim ownership of unrelated edits. Repository root is `/Users/fa-001524/Documents/protos/forgetfulme`. The reference host vault is `/Users/fa-001524/Documents/llm-wiki/llm-wiki`; the stack vault is the Docker volume mounted at `/vault`. The host vault is a reference source, not a directory to rewrite or synchronize automatically.
+## Current evidence and limits
 
-## Current design and important files
+Fresh pre-rollout core backup is `backups/upgrade-2026-10-11-102226/`, with protected original environment; original rows/settings, nonempty credential/notification roundtrip and restored runtime checks passed. Full frozen default harness passed 23 scripts against the exact deployed `be53…` image without rebuilding, including concurrent PDF completion followed by scanner SIGKILL and recovery. See [exact replay](reports/exact-release-tests-2026-10-11.json). The separate concurrent-library fixture passed. Final verifier passed five healthy exact-source/image app roles, 1,201 original sources, unchanged settings and 12 signed-in GETs; index 11,294 seen / 0 changed / 0 failed. Automation true / AI false; local indexing independently on.
 
-| Area | Files |
+Quiesced private recovery set `backups/recovery-20261010T085510587175Z/` passed checksums/permissions and full forward restore, with six restored authenticated pages. Actual provider keys=0; synthetic nonempty encrypted-key restore passed. AES-GCM bundle verified, but remains local; select off-host storage and separate key escrow. Recovered Archive rollback image563b324 is private filesystem state: never upload or scan it. Obsidian candidatea3324 and Archive candidate733584 passed copied-state old-runtime restart; they are not deployed and interactive/plugin/browser/provenance/security acceptance remains.
+
+Structured question outcomes/retry and cached search vectors/independent PDF loop are deployed. Earlier baseline/few-shot model runs failed; conditional schema/profile passes40 held-out invented cases, answer/abstention/validIDs1.0 at8192context/1400output. Final app profile verified equivalent without repeated inference. Keep AI paused. This simple benchmark is not personal-corpus, multisource or end-to-end quality proof.
+
+UP-06 now has10k four-reader/full-scan search p95709ms and during-scan PDF2476ms, race notification consumption proof, same-row warm SQL A/B515vs737ms and20 cold PostgreSQL-buffer cases (p95595ms vs561warm). OS cache retained; broad resource/cold-host and interactive recovery UI remain. Initial independent thread experiment still blocked on scan document updates; separate tokenized PDF notification rows fixed that without splitting the atomic scan. Require these race/latency regressions for future scheduling changes. UP-07 API/source/Compose readiness is tested; actual server hostname/OS/CPU, backup destination and native browser targets await user input. Xcode license/signing and server TLS/device tests remain.
+
+## Files for the next deliveries
+
+| Area | Entry points |
 |---|---|
-| Local indexing, Unicode matching, chunk search and health diagnostics | `app/library.py` |
-| Library, note viewer, preferences, connections, question state and filename repairs | `app/library_routes.py` |
-| Generated captures, summaries, evidence retrieval and saved answers | `app/wiki.py` |
-| Local indexing/PDF queue and AI/publication scheduling | `app/library_worker.py`, `app/wiki_worker.py` |
-| Guarded page fetch, extraction and capture jobs | `app/page_scraper.py`, `app/crawl4ai_client.py` |
-| Visit ingestion, imports and capture controls | `app/browser_history.py`, `app/history_import.py` |
-| ZIP imports | `app/vault_import.py` |
-| Database migration | `app/init_db.py` |
-| AI configuration and calls | `app/ai_provider.py`, `app/ai_routes.py` |
-| Layout and metrics | `app/layout.py`, `app/dashboard.py`, `app/static/dashboard.css` |
-| Runtime / backup | `compose.yaml`, `Dockerfile`, `scripts/backup.sh` |
+| Crawler operation and update | `compose.crawl4ai.yaml`, `infra/crawler/Dockerfile`, `scripts/deploy_crawler_candidate.py`, `scripts/modern_crawler_check.py` |
+| Release/backup/audit | `scripts/run_isolated_tests.py`, `scripts/verify_release.py`, `scripts/backup_before_upgrade.py`, `scripts/backup.sh`, `scripts/container_audit.py` |
+| Recovery | `scripts/recovery_snapshot.py`, `scripts/seal_recovery.py`, `scripts/full_restore_drill.py`, `scripts/desktop_restore_drill.py`, `scripts/archive_restore_check.py` |
+| Answer outcome work | `app/wiki.py`, `app/wiki_routes.py`, `app/init_db.py`, `scripts/wiki_test.py`, `scripts/retrieval_benchmark_test.py` |
+| Device/server | `scripts/device_readiness_test.py`, `scripts/addon_device_test.cjs`, `scripts/server_readiness.py`, `compose.server.yaml` |
+| Search/scheduling | `app/library.py`, `app/library_index.py`, `app/library_worker.py`, `scripts/index_restart_test.py` |
+| Evidence/publication safeguards | `app/evidence.py`, `app/publication.py`, `app/library_identity.py`, `scripts/publication_test.py` |
 
-Last verified deployment: app files matched all five containers; original imported contents were preserved; archive automation was enabled and AI was disabled. Recheck rather than relying on this historical state. Never print `.env`, stored keys, session tokens, provider responses or personal note contents into logs or handoff files.
+## Preserve and verify
 
-## Current checkpoint — second delivery deployed
+Repository: `/Users/fa-001524/Documents/protos/forgetfulme`. Reference host vault: `/Users/fa-001524/Documents/llm-wiki/llm-wiki`; never rewrite/synchronize it automatically. Runtime stack vault is `/vault`. Keep fixtures on disposable private networks/volumes, without production defaults, live mounts, ports or real providers. Protect notes, reviewed drafts, preferences, evidence boundaries and independent duplicates.
 
-Read UPGRADE_CHECKLIST.md for release identity and acceptance boxes. FM-01–06 are complete; FM-07/08/09 remain partial. All 19 disposable scripts passed. Five deployed app services are healthy, all 40 app files match the tested image, 1,201 source originals and processing settings are preserved. AI remains paused. Database/vault restore and seeded state roundtrip passed; content/config offline restore passed; matched-set FastAPI/data and synthetic credential recovery passed; Obsidian/companion runtime rollback remains pending.
+Never print `.env`, saved keys, tokens, raw note contents, private URLs or provider responses in public artifacts. Private ignored backups use restrictive permissions. Do not remove persistent volumes, bypass the rejected external scan, or assume same-image/candidate-empty-state tests prove rollback. Use original key/environment and scoped matched sets for real recovery. Honcho is outside this upgrade scope.
 
-**Next action:** Read reports/new-base-crawler-continuation-2026-10-08.md. Official image failed the missing-expiration JWT check; corrected maintained-build candidate 3e099e0a5b4a passes. Obtain Docker Scout metadata transmission approval and scan exact candidate before rollout. Keep current live release and AI pause until all required checks pass.
+## Delivery log format
 
-Important new modules: `publication.py`/`publication_routes.py`, `connection_export.py`, `library_worker.py`, `pdf_extract.py`/`pdf_routes.py`, `ingestion_policy.py`/`ingestion_routes.py`, `retrieval.py`, `reading.py`. Local scanning/PDF work belongs to library-worker; wiki-worker handles AI/publication work.
-
-## Worklog for the implementing agent
-
-Append chronological evidence to WORKLOG.md. The checklist is authoritative for individual acceptance tasks. Existing failed attempts/disconnect entries are historical and must remain intact.
-
-For each implementation entry, use:
-
-```markdown
-## YYYY-MM-DD — FM-XX: delivery title
-
-**Request and scope:** Exact authorized task and relevant constraints.
-**Starting state:** Branch/source revision, pre-existing changes, current service/settings state.
-**Changes:** Concrete behavior, touched modules, schema/index version and source preservation.
-**Validation:** Commands and meaningful cases, actual results, fixture versus live checks.
-**Deployment:** If performed: exact image/source identity, migrations, health, settings preservation.
-**Limitations / failures:** What remains incomplete, failure recovery and decisions needed.
-**Next action:** One specific next task with prerequisite and status.
-```
-
-## Validation and deployment workflow
-
-The image copies `app/` but not `scripts/`. The runner sends fixtures through
-stdin. Mutating fixtures reject production defaults and validate a disposable
-DB identity and vault marker. Do not run them in the ordinary production web
-service or substitute its catalog inside a rolled-back transaction.
-
-```sh
-python3 -m compileall -q app scripts
-git diff --check
-python3 scripts/run_isolated_tests.py --check-config
-python3 scripts/run_isolated_tests.py
-```
-
-The standalone harness validates networks/volumes/credentials, creates a unique
-private fixture project, applies migrations twice, and runs 19 tests with paused
-AI and fixture providers. It verifies app file hashes and unchanged source/tests
-before PASS. It removes only that project's resources; the candidate image is
-retained for exact-image deployment. A source/test change during a run requires
-retesting the new candidate. Add meaningful new fixtures to the runner defaults.
-
-For deployment under the existing upgrade authorization: save private backups
-and a source/settings baseline, retag the **actual passing candidate image** as
-`forgetfulme-app:local`, stop writers, run additive migration, recreate only
-web/worker/wiki-worker/library-worker/scheduler and their required init dependencies. Do not
-rebuild after testing, remove companion services, clear volumes or alter toggles.
-Verify each service's exact image ID, all app-file hashes and health. Use only
-read-only signed-in HTTP/status and source-preservation checks afterward; keep
-mutating tests/providers in the disposable environment.
-
-No private note text, keys, credentials, session tokens, provider responses or
-unredacted private fixtures belong in docs/logs. Recovery needing schema restore
-must be rehearsed in disposable services; switching image tags alone is not a
-verified rollback procedure. Python advisories and DB/vault restore were checked; full-stack audit and matched runtime/credential recovery remain on the checklist.
-
-## Continuation prompt
-
-The user has authorized continuing the upgrade. Suggested continuation:
-
-> Continue from UPGRADE_CHECKLIST.md and the latest WORKLOG.md. Preserve all uncommitted work, source notes and settings. The second delivery is deployed; resume companion advisory triage/tested updates, archive image recovery and desktop-runtime rollback review. Use disposable fixtures and synthetic providers. Update the checklist/worklog after each delivery and before stopping with the exact next action; deploy only the exact passing image and verify source/settings preservation under the existing authorization.
-
-
-2026-10-07 latest checkpoint: FM-01–06 and FM-08 complete; FM-07/09 remain partial. Ten populated responsive UI screens passed scoped checks. Unused pip removed from runtime; 19 tests passed and exact candidate b1258a3cddfe deployed/verified. Companion scans have high/critical findings; archive desktop image is absent locally and its OS audit is unavailable. Resume UPGRADE_CHECKLIST.md and reports/container-audit-review-2026-10-07.md before companion recreation. AI remains paused; model answer/abstention evaluation and actual desktop rollback remain outstanding.
-
-
-2026-10-07 companion follow-up: patched Caddy proxy deployed after isolated real-config/auth/routing checks; no high findings in its final scan (three other entries remain). Backup service healthy after restart and fresh scheduled backup. Exact pinned PostgreSQL restore verified latest saved DB/vault; PostgreSQL tag unchanged. Archive candidate passed empty-state startup/restart only and remains undeployed with high/critical findings. Resume remaining database/desktop/crawler advisory and saved-state rollback work in UPGRADE_CHECKLIST.md; evidence in reports/companion-update-2026-10-07.md.
-
-
-2026-10-07 database/desktop follow-up: tested PostgreSQL17.11 zlib correction deployed to database/backup (exact image 5fab158ded33); source/settings verification passed. Matched same-image Obsidian HTTP/process startup/restart and original source preservation passed on copied volumes. Obsidian candidate downloads timed out; current desktop and optional Crawl4AI digests pinned. Remaining: crawler/desktop/archive patches, cross-version/interactive rollback and paused model evaluation. Resume reports/database-desktop-checkpoint-2026-10-07.md and UPGRADE_CHECKLIST.md.
-
-
-2026-10-07 crawler delivery: available Debian updates, PyJWT/urllib3 fixes and Requests-compatible chardet deployed after real extraction/restart and JWT-enabled API tests. Upstream overlapping jwt/PyJWT namespace repaired with a maintained auth adapter. Exact image e12f6af5ffe9; original launch configuration preserved and old crawler retained stopped for rollback. Notes/settings verification passed; scanner rules 995→771, critical 35→25. Next: Crawl4AI 0.9.0/anyio/nltk candidate tests, desktop cross-version recovery and archive compatibility. Read reports/crawler-delivery-2026-10-07.md and UPGRADE_CHECKLIST.md.
-
-
-## Latest checkpoint — 2026-10-07 23:35 Maldives
-
-Matching Crawl4AI 0.9.4 server/library and compatible app client are deployed. Twenty isolated scripts and the actual API/auth/config/restart matrix passed; all five app services are healthy. Original 1,201 sources and ingestion settings are preserved; AI remains paused. Direct crawler API access now requires a bearer token; the app receives its private token from ignored `.env`. Final crawler scan still contains 25 critical rules (768 total), requiring further artifact/runtime triage. FM-07/09 remain partial. Resume `UPGRADE_CHECKLIST.md` and `reports/modern-crawler-delivery-2026-10-07.md` for minimal-base/advisory work, desktop cross-version recovery and archive image/state compatibility. Earlier dated entries are historical.
-
-
-Latest continuation (2026-10-07 23:48 Maldives): read-only crawler triage recorded 22 critical rules in historical metadata and three in installed OS components; no exploitability clearance. Experimental Python 3.12 supervisor candidate e208621bb2ac passed the full extraction/restart/auth matrix and removes Python 3.11. It is not deployed. Automatic approval review blocked external Docker Scout metadata transmission; next prerequisite is explicit scan approval, then bundled Node/fork review and maintained-build integration. See reports/crawler-runtime-triage-2026-10-07.md and WORKLOG.md. Production and AI pause remain unchanged.
-
-
-## 2026-10-08 00:01 Maldives — official crawler image pulled
-
-User requested latest Crawl4AI pull. `docker pull unclecode/crawl4ai:latest` completed successfully after a slow multi-layer download. Exact digest/image: sha256:9021b3cb5c6f12570bbcd5395638495e0a06969b3148e377b953d174af2ebc9b. Offline disposable package inventory confirms Crawl4AI 0.9.4 / Python 3.12.14. Existing production crawler remains healthy on custom image 35eabc8e6da1; no replacement performed. Next: run the existing modern API/extraction/restart matrix on this official candidate, review differences and approved advisory scan before deployment. Earlier external Scout approval request remains unresolved.
-
-
-Latest continuation (2026-10-08 10:15 Maldives): official 0.9.4 image extraction/restart passed but no-expiration JWT acceptance failed. Maintained crawler build now uses the pinned new official base plus existing auth/dependency fixes and Supervisor 4.3.0 on Python 3.12.14; duplicate Python 3.11 removed. Exact candidate 3e099e0a5b4a passed the full modern API/extraction/restart matrix, but remains undeployed awaiting explicit Docker Scout metadata transmission approval and fresh scan. Remaining FFmpeg/TIFF, browser Node/fork advisory review and desktop/archive recovery stay open. Production and AI pause are unchanged. Resume reports/new-base-crawler-continuation-2026-10-08.md.
+Append a dated WORKLOG.md entry with request/scope, initial source/runtime state, changes/schema/index version, exact commands/results, tested/deployed image identities, source/settings preservation, backup/recovery scope, limitations and one concrete next action. Update the checklist's single checkpoint and acceptance boxes. For an app change run the frozen isolated harness, deploy the exact passing candidate when authorized and use verify_release against a fresh private baseline. For companion-only changes run the appropriate matrix/restore tests; do not claim the full app harness reran unless it did.

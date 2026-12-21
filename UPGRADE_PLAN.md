@@ -1,180 +1,131 @@
 # Forgetful Me upgrade plan
 
-Prepared: 2026-10-06, Indian/Maldives (UTC+05:00).
-Status: implementation authorized by the subsequent request to work on the upgrade and keep a resumable checklist. See UPGRADE_CHECKLIST.md for the live checkpoint and WORKLOG.md for evidence. The backlog below is the full intended scope; partial deliveries stay explicitly incomplete.
+Updated: **2026-10-11 10:37, Indian/Maldives (UTC+05:00)**. Reviewed code, isolated-test definitions, delivery reports, Git and the running stack. This plan replaces the accumulated proposal/checkpoint text. Historical attempts and decisions remain in [WORKLOG.md](WORKLOG.md); progress belongs in [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md).
 
-## Current baseline
+## Where the project stands
 
-The current checkout implements the seven vault improvements: unified local note/section search; origin/type/tag/project/review filters; provenance and line views; capture-quality checks and per-URL controls; research questions and suggested connections; health diagnostics and Unicode filename recovery; shared navigation and knowledge metrics. Imported Markdown is indexed locally without invoking AI. AI Q&A requires a chosen evidence scope. Selected PDFs now have bounded local text extraction and page citations; indexing runs in a separate library worker. See UPGRADE_CHECKLIST.md for deployed evidence and remaining acceptance tasks.
+The committed baseline is `20e42cc` on `main`. The October10–11 delivery is uncommitted and the exact tested app image is deployed. UP-01/02/05 are accepted within declared scope; UP-06 meets measured targets with cold-host/recovery follow-ups; UP-03/04/07 have partial deliveries and explicit remaining gates in the checklist. The original upgrade has **eight of nine workstreams complete against their recorded acceptance scope**. This is a milestone count, not an effort percentage or a claim that all operating risks are resolved.
 
-The preceding deployment was verified healthy with all five app services matching the checkout. It preserved 1,200 visible imported file contents and indexed 356 visible imported Markdown notes. Archive automation was enabled and AI was disabled at that check. These are historical observations, not current runtime assertions; reread settings and health before implementation or deployment. The checkout contains uncommitted implementation work: preserve it and inspect the diff before editing.
+| Workstream | Current status | Evidence |
+|---|---|---|
+| FM-01 Evidence scopes and immediate exclusion | Complete | `scripts/evidence_scope_test.py`, `app/evidence.py` |
+| FM-02 Stable identity, revision citations and protected publication | Complete | [Recovery acceptance](reports/recovery-acceptance-2026-10-07.md), `scripts/publication_test.py`, `scripts/source_revision_test.py` |
+| FM-03 Resilient indexing, observable jobs and recovery | Complete | Actual 1,000-note SIGKILL/restart fixture; `scripts/index_restart_test.py`, `scripts/worker_fairness_test.py` |
+| FM-04 Metadata/code fidelity and multilingual matching | Complete | `scripts/metadata_test.py`, `app/library.py` (index version 4) |
+| FM-05 Selected local PDF extraction and page citations | Complete | `scripts/pdf_extract_test.py`; bounded extraction, OCR disabled |
+| FM-06 Explicit ingestion controls | Complete | `scripts/ingestion_policy_test.py`; site controls, backoff and queue actions |
+| FM-07 Retrieval and answer quality | Scoped complete | [Current retrieval](reports/retrieval-upgrade-2026-10-10.json), deployed structured outcomes; conditional profile passes40 held-out invented cases. Broader corpus quality not certified |
+| FM-08 Projects, research workflow and operator interfaces | Complete | `scripts/workflow_test.py`, [responsive UI review](reports/ui-review-2026-10-07.md) |
+| FM-09 Security, release packaging and recovery | Partial | Tested releases/restores exist; remaining candidate/security/cross-version recovery gates below |
 
-Sources: `reports/vault-product-analysis-2026-10-06.md`, `WORKLOG.md`, `app/library.py`, `app/library_routes.py`, `app/wiki.py`, `app/wiki_worker.py`, `app/page_scraper.py`, `app/init_db.py`, and `compose.yaml`.
+Completed foundations should be maintained, not implemented again. Evidence exclusions, revision citations, rename journals, conflict drafts, section diversification and selected PDF extraction already exist. OCR, semantic search and automatic Markdown backlink editing are optional expansions rather than missing acceptance of these delivered features.
 
-## Delivery order
+## Current operation versus release evidence
 
-| ID | Priority | Deliverable | Depends on | Status |
-|---|---|---|---|---|
-| FM-01 | P0 | Evidence scopes and immediate exclusion | Current baseline | Complete — checklist evidence |
-| FM-02 | P0 | Stable document identities, revision citations and recoverable renames | FM-01 scope model | Complete — acceptance report |
-| FM-03 | P0 | Resilient incremental indexing and observable jobs | FM-02 identity model | Complete — acceptance report |
-| FM-04 | P1 | Reliable metadata, code-preserving chunks and multilingual matching | FM-03 | Complete — checklist evidence |
-| FM-05 | P1 | Local PDF text extraction and page citations | FM-01–04 | Complete — checklist evidence |
-| FM-06 | P1 | Explicit ingestion policies and queue controls | FM-01, FM-03 | Complete — checklist evidence |
-| FM-07 | P1 | Retrieval benchmark and answer-quality improvements | FM-02, FM-04; extend after FM-05 | Partial — benchmark recorded |
-| FM-08 | P2 | Project workspace, question workflow and usable health tools | FM-02, FM-03, FM-07 | Partial — workflow deployed |
-| FM-09 | P1 | Reproducible dependency updates, deployments and recovery | Apply from first delivery | Partial — each delivery |
+Final post-deployment read-only verification passed all five app services' exact source/image/health checks, **1,201 original source hashes**, unchanged ingestion settings and **12 authenticated GETs**. Latest index job succeeded: **11,294 seen, zero changed, zero failed**. Counts evolve; original-source preservation is verified independently of generated/index changes. Automation is enabled and AI is disabled. When unset, local indexing defaults to enabled independently of automation; download/history-export controls inherit automation, and AI requires both AI settings and ingestion permission.
 
-FM-09 supports every delivery; it is not postponed until the end. Split each item into small, reviewable changes. Stabilize FM-01–03 before increasing extraction throughput or adding semantic retrieval. A disposable test database and vault with injectable connection settings are a prerequisite for FM-01 regression reproduction, supported by FM-09; do not substitute the live catalog with a rolled-back test transaction.
+| Component | Current or last accepted identity | Observed state / remaining gate |
+|---|---|---|
+| App: web, worker, wiki-worker, library-worker, scheduler | `be53a8bcc9d1d` / `forgetfulme-test:5ff05f4295f4` | All healthy; 41 app files match. Full frozen run passed 23 scripts; real concurrency fixture passed separately. |
+| Standalone Crawl4AI | `35eabc8e6da154` | Running healthy, `unless-stopped`; authenticated worker access passes. Original stop cause/intent remains unknown after sanitized normal-shutdown review. |
+| New corrected crawler candidate | `3e099e0a5b4ab` | Tested, not deployed; Python 3.12.14 / Supervisor 4.3.0, Python 3.11 removed. Fresh scan outstanding. |
+| Plain official crawler pull | `9021b3cb5c6f` | Extraction/restart passed; signed JWT without expiration accepted. Fails this project's acceptance; not deployed. |
+| Database and scheduled backup | `5fab158ded334` | Healthy; new quiesced snapshot full forward restore passed. Historical Go/gosu findings remain unresolved. |
+| Proxy | `d13915e628d36` | Running; prior auth/routing checks passed. No Docker health status claim. |
+| Obsidian | Pinned accepted desktop image | Healthy accepted runtime; new candidate/copied-state/old-runtime restart passed. Interactive/plugin and security acceptance remain. |
+| Archive Desk | Retained `a2b034a967e2` | Healthy; private local rollback filesystem image recovered. Saved-state old/candidate/old startup/restart passed; interactive/provenance/security gates remain. |
 
-## FM-01 — Evidence scopes and immediate exclusion
+Full image identities and release limits are in [modern crawler delivery](reports/modern-crawler-delivery-2026-10-07.md), [new-base continuation](reports/new-base-crawler-continuation-2026-10-08.md) and [database/desktop checkpoint](reports/database-desktop-checkpoint-2026-10-07.md). Honcho services are separate from this upgrade scope. The crawler operation gap is closed. Healthy processes and function tests do not imply that candidate security or interactive companion release gates are cleared.
 
-**Observed gap:** `inspect_note` assigns archive origin to every `Forgetful Me/` path. `answer_one` saves answers based on imported-note evidence under `Forgetful Me/wiki/queries`, while archive-only retrieval checks only the path-derived origin. An answer derived from personal notes can therefore re-enter a later archive-only prompt. An imported file placed beneath that prefix can also be misclassified. Answers have no persisted evidence-scope lineage in their frontmatter. Capture exclusions and per-note overrides are also independent controls.
+## Remaining deliveries, in order
 
-**Change:** Separate display origin from allowed evidence scope. Track parent source/document IDs and effective scope for derived content. Until lineage is complete, keep generated answers and connection/index notes out of AI evidence by default. Make scope filters and source exclusion checks apply before excerpts are sent, including already queued questions. Propagate capture exclusions to every derivative through source identity rather than current file paths. Keep local search and outbound AI permissions distinct; do not infer consent from a folder name.
+| ID | Priority | Delivery | Prerequisite |
+|---|---|---|---|
+| UP-01 | P0 | Complete: deliberate crawler operation and sanitized diagnostics | Original stop cause remains unknown |
+| UP-02 | P0 | Complete: stopped/modern preflight, idempotence and rollback | Disposable success/failure and shape tests passed |
+| UP-03 | P1 | Review and deliver the exact new-base candidate | UP-02; scan authorization and exact-image evidence |
+| UP-04 | P1 | Complete scoped recovery, desktop and archive compatibility | Matched protected backups and reproducible companion images |
+| UP-05 | P1 | Explicit answer/abstention outcomes and measured quality | Synthetic outcome tests first; live evaluation only with authorization |
+| UP-06 | P2 | Improve measured search/PDF latency and operator QA | Stable release; baseline measurements |
+| UP-07 | Future | Server migration and device onboarding readiness | Recovery/release gates; selected platform/deployment decisions |
 
-**Acceptance:**
-- An all-scope answer using an imported secret fixture never enters a subsequent archive-only provider prompt. An imported fixture beneath `Forgetful Me/` remains imported regardless of its path.
-- Excluding a source prevents its raw capture, summary and derived excerpts from outbound processing; inclusion is explicit and does not automatically requeue downloads.
-- Paused background AI sends no content inference requests. An explicitly requested provider connection test may send only its synthetic test prompt. Indexing/search continue locally. Scope selection remains explicit on the request.
-- Provenance and scope are recorded on saved answers, with migration handling for historical answers whose lineage is unknown.
+### UP-01 — Crawler operation and lifecycle
 
-## FM-02 — Stable identity, revision citations and recoverable renames
+Delivered: accepted standalone crawler resumed, restart policy `unless-stopped`, worker health/bearer checks and sanitized operator dependency status. Normal shutdown markers were found; exit 0 and log markers do not establish who stopped it. Actual stop/start recovery passed. Keep standalone lifecycle ownership; avoid adding an optional Compose owner with duplicate aliases.
 
-**Observed gap:** Library records, overrides and connections use paths as identity. Research-question IDs include the path. Filename repair moves the file and updates only its override, leaving connections, question state and old citations at risk. Chunks are deleted/recreated on reindex; answers link to line numbers in the current file without preserving the cited revision. Recapture can retain completed `ai_state` and old `wiki_data`, making an old summary appear current after source content changes. `atomic_note` checks protection before replacement but can miss a human edit/review change between those steps.
+Acceptance:
+- Record stop reason or unresolved evidence, intended policy, lifecycle owner and launch/config identity without printing secrets.
+- Verify current worker DNS, crawler health, real worker bearer authentication and rejection without a token. Use synthetic extraction only in disposable services.
+- Rehearse the chosen restart policy in isolation; distinguish intentional operator stop from engine restart. Show crawler unavailable/stale state in operator diagnostics.
+- Preserve automation/AI/ingestion preferences and original notes. Do not interpret enabling the crawler as consent to enable AI.
 
-**Change:** Introduce an immutable document ID, path history and content revisions. Retain exact cited excerpts, document/revision IDs, section/page coordinates, and hashes in answer citations. Support current-file navigation while clearly showing when the cited revision differs. Use a durable operation journal for rename/connection export steps that span PostgreSQL and the filesystem; make recovery idempotent. Do not claim an ordinary database transaction makes filesystem writes atomic. Bind summaries to source revisions: changed content invalidates the current summary and queues a new draft, while reviewed content stays intact with a pending-update indication. Use explicit parsed ownership and conflict detection for generated-note publication; retain an alternate draft instead of overwriting a changed protected destination.
+### UP-02 — Modern-to-modern release safety
 
-**Acceptance:**
-- Rename, move, rescan and worker restart preserve review/project/exclusion preferences, accepted connections and question resolutions.
-- Old answers still show the exact cited excerpt after a source edit, rename or deletion; the viewer identifies a changed or unavailable current file. Retention/cleanup jobs preserve cited revisions.
-- Destination conflicts never overwrite files. Failure between filesystem and database steps is detected and can be retried safely.
-- No merge is inferred solely from identical content; duplicate independent notes remain independently owned.
-- Changed recaptures invalidate the current summary; unchanged content avoids redundant AI calls. Previously reviewed summaries remain byte-identical and visibly tied to their old revision.
-- A fixture human edit/review toggle inserted during publication is preserved with a visible conflict. Imported files, symlink targets and malformed ownership markers are never treated as replaceable app notes.
+Delivered: read-only legacy/modern recognition, stopped config copying, unknown-shape refusal, worker/config/key/restart preservation, same-image idempotence, timestamped report and automatic rollback. Real stopped/running failure and modern success cases passed, plus read-only legacy/unknown preflight tests. Original accepted containers/images remain recoverable; legacy recognition does not certify a legacy runtime upgrade.
 
-## FM-03 — Resilient indexing and observable jobs
+Acceptance:
+- Add read-only preflight with known legacy and modern launch shapes; unknown mounts, networks and launch configuration fail safely before mutation.
+- Read and preserve stopped-container configuration without implicitly starting it; retain original running/stopped and worker states on failure.
+- Preserve strong service token, JWT key, operational config, network aliases, ports, ownership and accepted security defaults; never record credentials in public reports.
+- Produce timestamped immutable, image-bound evidence. Add disposable modern-to-modern success, repeated invocation, startup failure and rollback cases, including credential/config and app-worker compatibility.
+- After a rollout, verify exact image identity, health and actual authenticated worker access. Old accepted image/config remain recoverable. Do not rebuild after testing and call the new image tested.
 
-**Observed gap:** `scan` processes the complete catalog in one transaction. It does not isolate a file disappearing or becoming unreadable mid-scan. Its final deletion treats unobserved paths as absent, without proving the vault was mounted and the traversal completed. Manual refresh requests a scan but unchanged fingerprints still skip parsing. Worker errors are reduced to a generic message; success time does not describe pending work or failures. Source publication repeatedly selects the oldest 20 rows and skips missing/protected raw notes without advancing them; sufficient skipped rows can starve newer work. It ignores a source-record write failure before marking the row indexed, and its returned count describes selected rows rather than successful publication.
+### UP-03 — Candidate advisories and reproducible release
 
-**Change:** Validate the mount/root, track completed scan generations, and delete catalog entries only after a successful complete enumeration. Isolate per-file errors and keep the last good revision. Read/fingerprint/hash one consistent snapshot or retry if its file changes during reading. Persist queued/running/succeeded/failed index jobs with counts and sanitized error categories. Offer separate incremental scan and full reindex controls. Keep local indexing independent of AI and download pauses, and prevent long work from starving heartbeats/Q&A. Give source publication explicit missing/protected/conflict/retry/succeeded states, bounded retry/defer behavior and truthful completion counts.
+The corrected `3e099e0a5b4ab` candidate passed the full authentication/config/extraction/restart matrix. It removes Debian Python 3.11 but still contains FFmpeg/TIFF libraries, browser Node and the unclecode-litellm fork. The previous accepted crawler's 25 critical scanner rules were classified as 22 historical project-metadata locations and three installed OS components; that is not exploitability proof and is not a scan of the candidate.
 
-**Acceptance:**
-- Missing mount, permission error, concurrent edit/delete and one malformed note do not wipe the catalog or stop unrelated notes from indexing.
-- A full reindex reparses unchanged files and records the parser/index version.
-- More than 20 missing/protected publication jobs ahead of valid jobs cannot starve valid jobs. Failed source-record writes never receive indexed-complete status.
-- UI reports last successful scan, current progress, stale state and retryable failures without logging private text, URLs or keys.
-- Fixture tests run against an isolated test database/catalog, rather than temporarily replacing the live catalog in a rolled-back transaction.
+Docker Scout metadata transmission was rejected by automatic approval review, and explicit user authorization remains unresolved. Obtain that authorization before that external scan; do not bypass the rejection. Other authorized local review can continue independently.
 
-## FM-04 — Metadata, chunk fidelity and multilingual matching
+Acceptance:
+- Bind a fresh advisory report to the exact candidate, map scanner findings to installed distributions/binaries/source, review forked code independently of package naming, and record remediation or reachability rationale. Retain historical findings without treating them as current runtime proof.
+- Audit current exact app `be53…`, not historical releases. Audit tooling is now date/image-bound with dry-run and explicit metadata acknowledgement; no external scan occurred. Offline runtime manifests are delivered, but do not replace advisory/source review.
+- Freeze or record complete dependency/browser/OS/build manifests and source provenance. Base pins alone do not make mutable apt repositories, broad Python ranges and browser downloads reproducible. Every newly built image must be retested.
+- Resolve actionable high/critical findings or record a concrete risk/mitigation decision before rollout; a lower raw finding count is insufficient acceptance.
+- Use fresh private baseline/backup, exact passing candidate and repaired helper. Verify original source hashes, settings and dependent services after release. Do not substitute plain official `latest` for the reviewed candidate.
 
-**Observed gap:** Frontmatter parsing supports only a limited YAML subset. Generic HTML removal runs through code-containing text; angle-bracket code such as C includes can be lost. Word counting and query tokenization use different Unicode rules. Exact accent matching lacks an explicit alias/folding policy.
+### UP-04 — Recovery scope and companion updates
 
-**Change:** Use a bounded safe metadata parser with clear handling of unsupported/invalid values; normalize fields without editing source notes. Preserve fenced code, tables and meaningful inline code while removing page data. Unify Unicode normalization for matching, diagnostics and statistics; preserve original spelling. Support deliberate title/alias matching and test accent variants. Retain section/line coordinates and explain extraction omissions.
+Delivered: quiesced 13-file recovery set with original environment, full forward DB/vault/content/config restore, authenticated local encryption roundtrip and wrong-key rejection, candidate/old Obsidian copied-state restart, and Archive old/candidate/old saved-state startup/restart. There are zero original saved provider keys; a synthetic nonempty key roundtrip passed. Off-host destination/key escrow and interactive companion checks remain. These are valuable bounded checks. They do not prove atomic full-stack backup, actual saved-key recovery, coordinated downgrade, or plugin/interactive compatibility. Scheduled DB/content/vault/Obsidian archives are sequential; the pre-upgrade helper pauses four background writers and saves baseline/SQL/vault. Desktop/archive/editor writes and private environment/crawler/proxy/archive state need explicit recovery scopes.
 
-**Acceptance:**
-- Quoted colons, multiline/list metadata, CRLF, nested author/source fields and invalid YAML are handled predictably.
-- `#include <stdio.h>`, generics, tables and fenced examples survive extraction and can be cited.
-- Dhivehi combining marks, decomposed accents, `café`/`cafe` matching policy and non-ASCII aliases have documented tests.
-- Chunks stay within an enforced budget, retain late evidence, and do not turn embedded page data into relevant matches.
+Acceptance:
+- Define consistent restore sets and writer-quiescence protocol. Manifest DB/content/vault/Obsidian config, protected original key/environment, crawler launch/config, proxy storage/config and Archive Desk state as appropriate to each scope; record omitted state.
+- Verify hashes/ownership and an off-host copy, then restore into empty isolated destinations. Test meaningful content, identity/preferences/connections/citations/PDF jobs and actual credential usability without revealing saved secrets.
+- Exercise coordinated app/crawler rollback including configuration and key preservation. Older code on a newer schema is not accepted recovery without compatibility proof; prefer matched pre-upgrade restoration when necessary.
+- Obsidian: acquire exact candidate, copy saved state, test startup/restart and representative read/edit/plugin flows. Test old runtime with changed config or prove restoration of the matched original set.
+- Archive Desk: recover image/source/build provenance and saved-state backup before recreation. Test restored browser/app/state workflows and restart without accessing real provider accounts; demonstrate rollback. Empty-state startup alone is insufficient.
 
-## FM-05 — Local PDF extraction and page citations
+### UP-05 — Answer outcomes and evaluation
 
-**Observed gap:** The corpus contains valid research PDFs, plus a `.pdf` containing HTML. The current app only checks PDF signatures; those attachments cannot supply searchable evidence.
+Phase A is deployed: distinct answered, insufficient-evidence, provider-error and publication-conflict states, zero-citation abstention and guarded retry UI pass isolated tests. Phase B ran 40 invented facts on exact installed qwen2.5:3b: supported-answer accuracy 1.0, abstention 0.0. A stricter few-shot experiment failed both metrics and outcome/citation validation. These profiles are not accepted. The conditional profile subsequently passes40 held-out invented cases with supported answers/abstention/validIDs1.0 at context8192/output1400; final image schema/prompt/model/config equivalence verified. Production AI remains paused. Wider corpus and multi-source quality are not certified; retrieval quality is a separate metric.
 
-**Change:** Add an asynchronous local extraction pipeline for explicitly imported/selected PDFs. Validate signatures/content type, bound size/page count/runtime, preserve originals and retain text by page. Index derived text with parent identity and scope. Start with text PDFs; make OCR an explicit optional capability with resource limits. Evaluate the existing optional MinerU template and CPU extraction options before selecting an engine; do not install GPU services or download models by default. Expose failed extraction and retry states.
+Acceptance, phase A (no real model needed):
+- Persist and display distinct answered, insufficient-evidence and provider-error outcomes; support honest abstention with zero fabricated citations.
+- Test no match, related evidence missing the requested fact, malformed output, excluded evidence, source revision changes and AI pause with synthetic providers. Preserve generated-evidence exclusion and exact citation snapshots.
+- Keep retryable provider failures separate from valid abstention and distinguish them in question/review workflows. Test migration/repeated processing behavior.
 
-**Acceptance:**
-- A synthetic text PDF returns a passage with the correct page citation; a scanned PDF reports OCR required when OCR is disabled.
-- HTML disguised as PDF, corrupt/encrypted files and exhausted limits fail clearly without discarding originals.
-- Imported PDF text remains in imported-note scope. Exclusion/review/revision rules apply to derived text.
-- No cloud upload occurs during local extraction. Health shows what is searchable versus merely catalogued.
+Acceptance, phase B (explicit evaluation authorization):
+- Freeze labelled answerable and deliberately unanswerable fixtures; record model/config/prompt/index versions and approved data scope. Set citation-support, factual accuracy and abstention thresholds before the run.
+- Report retrieval recall separately from answer support/accuracy, abstention and latency; require zero scope/exclusion violations. Publish sanitized aggregate results and examples from approved fixtures only.
+- Do not enable production AI or send personal notes as a side effect of tests. Semantic/hybrid retrieval is considered only if this evaluation shows a measurable lexical gap.
 
-## FM-06 — Explicit ingestion policies and queue controls
+### UP-06 — Performance and operator acceptance
 
-**Observed gap:** Unique history URLs enter the capture queue automatically; one global automation switch governs downloads and history exports. Per-URL exclusions exist, but there is no shared server-side site policy, capture budget or complete queue control surface. URL history represents visits while content is fetched later.
+Stored search vectors, an independent bounded PDF loop and separate tokenized reindex notifications are deployed. Notifications avoid full-scan document-lock waits and preserve completion racing a scan; whole-scan atomicity stays intact. Frozen 10k SQL retrieval p95 is 1.406 seconds with recall 0.96 (prior 1.923 seconds; historical comparison, not controlled A/B). A real 1k full-scan/four-reader baseline measured p95 67.6 ms and pre-cycle PDF186ms; that earlier cycle still waited on arrivals during scans. The final independent-loop/notification test below replaces that scheduling behavior. Actual SQL plan and new narrow-screen/keyboard outcome/diagnostic inspection are recorded. Controlled10k concurrency now meets p95709ms target; during-scan PDF2476ms with racing completion indexed. Same-row warm SQL A/B p95515vs737ms supports the optimization.20 fresh PostgreSQL restarts measure cold-buffer p95595ms vs paired warm561ms; OS cache retained. Broader cold-host/resource and interactive companion recovery remain deployment-specific follow-up.
 
-**Change:** Add separate controls for visit storage, history export, page downloading, local indexing and AI processing. Provide save-selected/recommended-site modes, server-side domain rules, per-domain backoff/concurrency, bounded throughput and clear pause/resume/cancel/retry behavior. Add canonical source identity carefully: keep original visits and significant query parameters, and redact sensitive/transient URL parameters from exported/generated displays without silently changing evidence identity. Surface backlog size, success/blocked/failure reasons and fetch time versus visit time.
+Acceptance:
+- Measure SQL query plans, cold/warm p50/p95, concurrent search, scan throughput and PDF wait times on a frozen corpus; declare targets before optimization and compare identical cases.
+- Reduce observed bottlenecks without lowering recall, permission filtering, citation integrity or durable interruption recovery. Recheck real SIGKILL/restart when scheduling changes.
+- Verify signed-in stopped-crawler/provider-error/abstention/recovery UI, keyboard flows and narrow screens. Existing ten-screen review is scoped evidence, not complete accessibility certification.
+- Keep resource monitoring and actionable errors visible without exposing private URLs, note text or credentials.
 
-**Acceptance:**
-- New imports do not change toggles or bypass domain exclusions. UI explains exactly which actions will run.
-- Pausing downloads stops new fetches after bounded in-flight work, while permitted history export/indexing can continue.
-- Per-domain rate/backoff limits are enforced; cancellation does not delete existing evidence or original visits.
-- Auth/redirect/challenge pages stay excluded; credential-bearing URLs are not exported into new notes or logs.
-- Reimporting history preserves repeat-visit records and does not unexpectedly revive explicitly excluded capture jobs.
+### UP-07 — Later server/device readiness
 
-## FM-07 — Measured retrieval and answer quality
+Delivered: isolated real device API pairing/idempotence/validation/revocation, Chrome/Safari source tests and a synthetic offline server Compose overlay. No server has been deployed; actual OS/CPU/hostname, off-host destination and native browser targets remain unspecified. The confirmed destination remains a permanent server receiving data from multiple devices. Before migration, verify HTTPS/gateway authentication, device pairing/revocation, durable offline delivery/idempotence, supported Chrome/Safari platforms and portable volume/key restoration. Define capability gaps from the current ingestion API rather than assuming old proposals are all still missing. Optional GPU parsing/MinerU, OCR, semantic search, object storage and external sync need separate resource/privacy decisions and evidence. They are not prerequisites for the completed local-library milestones.
 
-**Observed gap:** Ranking is lexical, with a maximum of six sections/two per path for answers. The tests prove a narrow fixture, not recall or usefulness across the corpus. The first 24 candidates can be crowded by title-matched chunks from one long note before the two-per-path rule is applied, leaving too few distinct sources. Saved answers do not expose all retrieval choices or omissions, and no human-labelled benchmark establishes when semantic search is warranted.
+## Delivery and continuation rules
 
-**Change:** Build a small corpus-derived benchmark with frozen fixtures, expected evidence and deliberately unanswerable questions. Diversify retrieval across underlying sources, avoiding raw/summary duplicate evidence and generated-answer feedback loops. Allow optional project filters, an evidence preview, token budgeting and clear insufficient-evidence behavior. Save retrieval/model/extraction versions with answers. Evaluate semantic/hybrid search only after the baseline reveals missing recall; keep embeddings local by default and require separate approval for external indexing.
-
-**Acceptance:**
-- At least 20 representative questions cover Maldives reports, Game Boy code, ESP32 comparisons, source caveats, late passages, title crowding, duplicates, accents and Dhivehi. A title-heavy long note cannot crowd distinct relevant sources out of the context budget.
-- Report evidence Recall@5, citation validity, scope violations, exclusion violations, abstention and latency. Proposed initial target: Recall@5 ≥80% on labelled fixtures; zero invalid citations/scope/exclusion violations. Record actual results, including failures.
-- Expected-unanswerable questions do not invent evidence. Every citation resolves to retained revision/page/section coordinates.
-- Report p50/p95 on reproducible 1,000- and 10,000-note fixtures; choose performance targets from the measured hardware baseline.
-
-## FM-08 — Project and research workflow
-
-**Observed gap:** Project assignment is a per-note text preference; questions require manually typed answer paths, and the page renders all questions. Suggestions use shared tags/projects but do not account for accepted connections. Health displays only the first 150 findings without pagination. The source viewer shows escaped Markdown rather than a full reading experience.
-
-**Change:** Add project landing pages with saved filters, notes, sources, questions and recent reviewed changes. Provide a searchable answer-note picker, source-scoped Ask action, paginated open/resolved question views and question deduplication. Hide accepted suggestions; add remove/dismiss/retry/export status controls. Paginate health findings, persist dismissals with revision context, and preview repairs with collision/link impact. Add safe Markdown reading mode alongside raw line evidence and accessible mobile layouts.
-
-**Acceptance:**
-- A project can be followed from question to source to reviewed answer without typing paths.
-- Accepted connections stop appearing as suggestions, can be removed, and remain consistent after rename/restart/export failure.
-- Every health finding is reachable; ignored example links can be dismissed and reopened when the source changes.
-- Keyboard, focus, labels, empty/error states and narrow-screen layouts pass direct signed-in browser checks. Report screenshots only if actually inspected.
-
-## FM-09 — Updates, release and recovery
-
-**Observed gap:** Multiple services share one local image tag; current Compose includes mutable third-party tags. Database/vault backups are present, but runtime settings and compatibility must be preserved through updates. Prior changes are currently uncommitted.
-
-**Change:** Establish a release identity from source revision plus build metadata; build the shared app once and deploy that exact image to each service. Record image IDs, schema/index versions and dependency lock changes. Check supported versions and advisories using official upstream sources when performing an update; this plan does not claim particular versions are outdated. Upgrade dependencies in small groups and pin tested runtime images/digests where appropriate. Rehearse restoring database, content, vault and Obsidian configuration into disposable services, preserving credentials and ownership. Keep off-device backup/export configuration explicit.
-
-**Acceptance:**
-- Repeated migrations are safe. Tested data survives forward migration and documented recovery.
-- Every running app file matches the delivered source; all five app services become healthy and expected toggles are preserved.
-- Restore drill verifies usable notes, preferences, connections, question state, citations and extraction jobs.
-- Release worklog records the actual source/image/schema versions, passed checks, limitations and recovery procedure.
-- Do not run `docker compose down -v`, remove companion services, pull every `latest` image, or clean unrelated changes as a deployment shortcut.
-
-## Definition of done for each delivery
-
-A delivery requires a focused implementation, meaningful failure/success tests, relevant regression checks, explicit source-note preservation checks, current README/operator guidance and an appended worklog entry. When deployment is authorized, rebuild and recreate the changed app services, verify health and source/image identity, then report material limitations. Do not report planned or fixture-only behavior as live verified.
-
-The current execution checkpoint is `UPGRADE_CHECKLIST.md`; the task log and continuation prompt are in `AI_AGENT_HANDOFF.md`. Historical completed work remains in `WORKLOG.md`.
-
-2026-10-07 follow-up: publication POST/reconciliation fixtures passed; reviewed proposals cannot activate, symlink proposals return conflict. Exact-image Docker rollout and fresh baseline are recorded in UPGRADE_CHECKLIST.md. Next: rename repair impact/collision previews and remaining recovery coverage.
-
-2026-10-07 filename follow-up: inbound relationship/collision preview and content-bound approval are deployed. Broader rename recovery/retention coverage and detailed failure workflows remain; see checklist for exact candidate.
-
-2026-10-07 recovery follow-up: bounded no-follow rename reconciliation and paginated job/error/rename retry controls deployed. Large-corpus index interruption/restart and final retention/acceptance audit remain; use the latest checklist checkpoint.
-
-2026-10-07 recovery acceptance: FM-02/03 complete, with actual 1k process-kill restart and requirement mapping in reports/recovery-acceptance-2026-10-07.md. Offline content/config volume restore passed; matched full-stack runtime/credential rollback, FM-07/08/09 refinements remain.
-
-2026-10-07 matched recovery/display delivery: one scheduled four-archive set passed forward migration/original row preservation, restored FastAPI runtime and synthetic encryption compatibility. Generated navigation/history display labels/filter/counts now preserve evidence permissions. Remaining: populated visual/accessibility QA, AI answer evaluation while paused, OS/companion audit and actual desktop-runtime rollback.
-
-
-2026-10-07 latest checkpoint: FM-01–06 and FM-08 complete; FM-07/09 remain partial. Ten populated responsive UI screens passed scoped checks. Unused pip removed from runtime; 19 tests passed and exact candidate b1258a3cddfe deployed/verified. Companion scans have high/critical findings; archive desktop image is absent locally and its OS audit is unavailable. Resume UPGRADE_CHECKLIST.md and reports/container-audit-review-2026-10-07.md before companion recreation. AI remains paused; model answer/abstention evaluation and actual desktop rollback remain outstanding.
-
-
-2026-10-07 companion follow-up: patched Caddy proxy deployed after isolated real-config/auth/routing checks; no high findings in its final scan (three other entries remain). Backup service healthy after restart and fresh scheduled backup. Exact pinned PostgreSQL restore verified latest saved DB/vault; PostgreSQL tag unchanged. Archive candidate passed empty-state startup/restart only and remains undeployed with high/critical findings. Resume remaining database/desktop/crawler advisory and saved-state rollback work in UPGRADE_CHECKLIST.md; evidence in reports/companion-update-2026-10-07.md.
-
-
-2026-10-07 database/desktop follow-up: tested PostgreSQL17.11 zlib correction deployed to database/backup (exact image 5fab158ded33); source/settings verification passed. Matched same-image Obsidian HTTP/process startup/restart and original source preservation passed on copied volumes. Obsidian candidate downloads timed out; current desktop and optional Crawl4AI digests pinned. Remaining: crawler/desktop/archive patches, cross-version/interactive rollback and paused model evaluation. Resume reports/database-desktop-checkpoint-2026-10-07.md and UPGRADE_CHECKLIST.md.
-
-
-2026-10-07 crawler delivery: available Debian updates, PyJWT/urllib3 fixes and Requests-compatible chardet deployed after real extraction/restart and JWT-enabled API tests. Upstream overlapping jwt/PyJWT namespace repaired with a maintained auth adapter. Exact image e12f6af5ffe9; original launch configuration preserved and old crawler retained stopped for rollback. Notes/settings verification passed; scanner rules 995→771, critical 35→25. Next: Crawl4AI 0.9.0/anyio/nltk candidate tests, desktop cross-version recovery and archive compatibility. Read reports/crawler-delivery-2026-10-07.md and UPGRADE_CHECKLIST.md.
-
-
-## Latest checkpoint — 2026-10-07 23:35 Maldives
-
-Matching Crawl4AI 0.9.4 server/library and compatible app client are deployed. Twenty isolated scripts and the actual API/auth/config/restart matrix passed; all five app services are healthy. Original 1,201 sources and ingestion settings are preserved; AI remains paused. Direct crawler API access now requires a bearer token; the app receives its private token from ignored `.env`. Final crawler scan still contains 25 critical rules (768 total), requiring further artifact/runtime triage. FM-07/09 remain partial. Resume `UPGRADE_CHECKLIST.md` and `reports/modern-crawler-delivery-2026-10-07.md` for minimal-base/advisory work, desktop cross-version recovery and archive image/state compatibility. Earlier dated entries are historical.
-
-
-Latest continuation (2026-10-07 23:48 Maldives): read-only crawler triage recorded 22 critical rules in historical metadata and three in installed OS components; no exploitability clearance. Experimental Python 3.12 supervisor candidate e208621bb2ac passed the full extraction/restart/auth matrix and removes Python 3.11. It is not deployed. Automatic approval review blocked external Docker Scout metadata transmission; next prerequisite is explicit scan approval, then bundled Node/fork review and maintained-build integration. See reports/crawler-runtime-triage-2026-10-07.md and WORKLOG.md. Production and AI pause remain unchanged.
-
-
-Latest continuation (2026-10-08 10:15 Maldives): official 0.9.4 image extraction/restart passed but no-expiration JWT acceptance failed. Maintained crawler build now uses the pinned new official base plus existing auth/dependency fixes and Supervisor 4.3.0 on Python 3.12.14; duplicate Python 3.11 removed. Exact candidate 3e099e0a5b4a passed the full modern API/extraction/restart matrix, but remains undeployed awaiting explicit Docker Scout metadata transmission approval and fresh scan. Remaining FFmpeg/TIFF, browser Node/fork advisory review and desktop/archive recovery stay open. Production and AI pause are unchanged. Resume reports/new-base-crawler-continuation-2026-10-08.md.
+1. Read [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md), [AI_AGENT_HANDOFF.md](AI_AGENT_HANDOFF.md), applicable instructions and Git state. Recheck runtime; dated evidence is not live state.
+2. Make the next bounded delivery with meaningful isolated failure/success tests. Default app harness is `python3 scripts/run_isolated_tests.py` (23 scripts); rerun for app changes, with companion-specific checks for companion-only changes.
+3. Preserve the reference host vault, originals, review preferences, pause settings and unrelated changes. Keep fixtures disconnected from production and providers; keep backups/secrets private.
+4. Save the fresh required backup, deploy the exact accepted image only when implementation is in scope, and verify source/settings/health. Never remove persistent volumes to solve deployment issues.
+5. Append actual evidence/limits to WORKLOG.md and update a single checklist checkpoint. The user authorized upgrade implementation and Docker updates. This delivery does not imply automatic commit/push, production AI enablement or specifically blocked external metadata transmission. No elapsed wait substitutes for pending approval.

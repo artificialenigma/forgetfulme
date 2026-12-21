@@ -12,12 +12,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TESTS = [
-    'harness_guard_test.py', 'library_test.py', 'metadata_test.py',
+    'harness_guard_test.py', 'crawler_status_test.py', 'library_test.py', 'metadata_test.py',
     'evidence_scope_test.py', 'source_revision_test.py',
     'ingestion_policy_test.py', 'pdf_extract_test.py', 'retrieval_benchmark_test.py', 'publication_test.py',
-    'wiki_test.py', 'page_scraper_test.py', 'crawl4ai_client_test.py',
-    'vault_import_test.py', 'ai_provider_test.py', 'obsidian_export_test.py',
+    'wiki_test.py', 'answer_outcomes_test.py', 'page_scraper_test.py', 'crawl4ai_client_test.py',
+    'vault_import_test.py', 'device_readiness_test.py', 'ai_provider_test.py', 'obsidian_export_test.py',
     'library_smoke_test.py', 'workflow_test.py', 'worker_fairness_test.py', 'index_restart_test.py', 'ui_shell_test.py',
+    'timeline_test.py',
 ]
 SERVICES = {'test-db', 'test-init', 'test-web', 'test-runner'}
 VOLUMES = {'test_database', 'test_vault', 'test_content'}
@@ -87,6 +88,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check-config', action='store_true', help='Validate isolation without starting containers')
     parser.add_argument('--benchmark', action='store_true', help='Also run 1k/10k retrieval latency fixtures when the benchmark script is selected')
+    parser.add_argument('--cold-library',action='store_true',help='After the selected 10k concurrent benchmark, restart only disposable PostgreSQL for 20 cold-buffer/warm cases')
+    parser.add_argument('--image',help='Retest an exact retained local sha256 image without rebuilding')
     parser.add_argument('--tests', nargs='+', default=DEFAULT_TESTS, metavar='SCRIPT.py')
     args = parser.parse_args()
     paths = []
@@ -95,9 +98,12 @@ def main():
         if Path(name).name != name or not name.endswith('_test.py') or not path.is_file():
             parser.error('Tests must be existing scripts/*_test.py files: ' + name)
         paths.append(path)
+    if args.cold_library and (not args.benchmark or [p.name for p in paths]!=['concurrent_library_test.py']):parser.error('--cold-library requires --benchmark --tests concurrent_library_test.py')
+    cold_path=ROOT/'scripts/cold_library_test.py'
+    if args.image and not re.fullmatch(r'sha256:[a-f0-9]{64}',args.image):parser.error('--image requires an exact local image ID')
     run_id = secrets.token_hex(6)
     project = 'forgetfulme-tests-' + run_id
-    image = 'forgetfulme-test:' + run_id
+    image = args.image or 'forgetfulme-test:' + run_id
     environment = dict(os.environ, FM_TEST_RUN_ID=run_id, FM_TEST_IMAGE=image)
     # Explicit file/project and an empty env file avoid inheriting .env/Compose configuration.
     for key in tuple(environment):
@@ -121,10 +127,14 @@ def main():
     build_inputs={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in ("Dockerfile","requirements.txt","requirements.lock","compose.test.yaml","compose.yaml")}
     fingerprint = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
     fixtures = {path: path.read_text() for path in paths}
+    if args.cold_library:fixtures[cold_path]=cold_path.read_text()
     print('App source fingerprint: ' + fingerprint, flush=True)
     cleanup_needed = False
     try:
-        run('build', '--build-arg', 'FM_APP_FINGERPRINT='+fingerprint, 'test-runner')
+        if not args.image:run('build', '--build-arg', 'FM_APP_FINGERPRINT='+fingerprint, 'test-runner')
+        else:
+            retained=subprocess.run(['docker','image','inspect','--format','{{.Id}} {{index .Config.Labels "com.forgetfulme.app_fingerprint"}}',image],capture_output=True,text=True,check=True)
+            if retained.stdout.strip()!=image+' '+fingerprint:raise ValueError('Retained image identity/source label differs from this checkout; do not rebuild after acceptance')
         identity = subprocess.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image],
                                   env=environment, text=True, check=True, capture_output=True)
         print('Built image ID: ' + identity.stdout.strip(), flush=True)
@@ -154,9 +164,15 @@ print('All candidate app files match the recorded source snapshot.')
         run('up', '-d', '--wait', '--wait-timeout', '90', 'test-web')
         for path in paths:
             print('Running fixture: ' + path.name, flush=True)
-            script_args = ['--benchmark'] if args.benchmark and path.name == 'retrieval_benchmark_test.py' else []
+            script_args = ['--benchmark'] if args.benchmark and path.name in {'retrieval_benchmark_test.py','concurrent_library_test.py'} else []
             run('run', '--rm', '-T', '--no-deps', 'test-runner', 'python', '-', *script_args, input=fixtures[path])
-        if source_manifest() != manifest or any(path.read_text() != fixtures[path] for path in paths) or any(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest for name,digest in build_inputs.items()):
+        if args.cold_library:
+            for case in range(20):
+                print(f'Cold PostgreSQL-buffer case {case+1}/20; restarting only disposable test-db.',flush=True)
+                run('restart','test-db')
+                run('up','-d','--wait','--wait-timeout','90','test-db')
+                run('run','--rm','-T','--no-deps','test-runner','python','-',str(case),input=fixtures[cold_path])
+        if source_manifest() != manifest or any(path.read_text() != fixtures[path] for path in fixtures) or any(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest for name,digest in build_inputs.items()):
             raise ValueError('Source or fixture scripts changed while tests ran; rebuild and repeat the delivery checks')
         print(f'PASS: {len(paths)} fixture scripts; migrations repeated; no production resources attached.', flush=True)
         return 0

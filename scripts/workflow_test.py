@@ -187,6 +187,18 @@ for url in ['/library/jobs','/library/jobs?section=errors','/library/jobs?sectio
     with urllib.request.urlopen(base+url,timeout=20) as response:assert '/login' in response.url
 print('PASS failure workflow: job pagination, scan retries, CSRF/login, rename collision/retry/idempotence')
 
+# The stale expression index is removed; PDF controls follow the related-notes list.
+from app.db import connect
+with connect() as db:
+    indexes={row['indexname'] for row in db.execute("SELECT indexname FROM pg_indexes WHERE schemaname='public'").fetchall()}
+    assert 'library_match_search' not in indexes and 'library_cached_match_search' in indexes
+with tempfile.TemporaryDirectory(dir='/vault',prefix='pdf-note-') as directory:
+    root=Path(directory);pdf=root/'fixture.pdf';pdf.write_bytes(b'%PDF-1.7\nSynthetic PDF attachment\n')
+    library.scan()
+    page=get('/library/note?'+urllib.parse.urlencode({'path':str(pdf.relative_to('/vault'))}))
+    assert 'Local PDF text extraction' in page and '</ul><h3>Local PDF text extraction</h3>' in page
+print('PASS PDF note layout and cached-index schema: extraction controls are outside the related-notes list, stale index dropped')
+
 # Indexed diagnostic lookup preserves historical/exact/ambiguous resolution.
 from collections import defaultdict
 paths={'folder/note.md','other/note.md','folder/source.md','renamed.md'}

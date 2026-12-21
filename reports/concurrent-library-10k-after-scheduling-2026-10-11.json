@@ -1,0 +1,200 @@
+{
+  "manifest": {
+    "seed": "concurrent-10000-v1",
+    "notes": 10000,
+    "clients": 4,
+    "question_sha256": "94160694113220721bfaa693618213fadaa4019df33e0249903f94cefe34d35f",
+    "targets": {
+      "concurrent_search_p95_ms": 2000,
+      "pdf_queued_before_cycle_wait_ms": 5000,
+      "pdf_during_scan_wait_ms": 5000
+    },
+    "environment": {
+      "machine": "aarch64",
+      "python": "3.13.16"
+    }
+  },
+  "initial_scan_ms": 12066.477088999818,
+  "full_scan_ms": 14054.860422000274,
+  "unprimed_p50_ms": 543.985770999825,
+  "unprimed_p95_ms": 594.0872920000402,
+  "warm_p50_ms": 517.4533965000592,
+  "warm_p95_ms": 569.1990840005019,
+  "concurrent_queries": 40,
+  "concurrent_search_p50_ms": 707.0085214995743,
+  "concurrent_search_p95_ms": 734.2068340003607,
+  "recall_at_5": 1.0,
+  "scope_or_revision_failures": 0,
+  "pdf_queued_before_cycle_wait_ms": 14071.514755999488,
+  "pdf_arriving_during_scan_wait_ms": 16255.231131000073,
+  "pdf_arrival_served_while_scan_running": false,
+  "controlled_warm_sql_ab": {
+    "current": {
+      "queries": 20,
+      "p50_ms": 489.1674794998835,
+      "p95_ms": 515.087499999936
+    },
+    "previous_expression": {
+      "queries": 20,
+      "p50_ms": 701.1434380001447,
+      "p95_ms": 772.9701259995636
+    }
+  },
+  "ab_ranked_rows_identical": true,
+  "query_plan": {
+    "execution_ms": 502.186,
+    "planning_ms": 0.639,
+    "nodes": [
+      {
+        "type": "Limit",
+        "rows": 24,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Sort",
+        "rows": 24,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Subquery Scan",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "WindowAgg",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Sort",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Hash Join",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Nested Loop",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Nested Loop",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Merge Join",
+        "rows": 10000,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Index Scan",
+        "rows": 10000,
+        "loops": 1,
+        "index": "library_chunk_path"
+      },
+      {
+        "type": "Index Scan",
+        "rows": 0,
+        "loops": 1,
+        "index": "library_overrides_pkey"
+      },
+      {
+        "type": "Index Scan",
+        "rows": 1,
+        "loops": 10000,
+        "index": "library_documents_pkey"
+      },
+      {
+        "type": "Nested Loop",
+        "rows": 0,
+        "loops": 0,
+        "index": null
+      },
+      {
+        "type": "Seq Scan",
+        "rows": 0,
+        "loops": 0,
+        "index": null
+      },
+      {
+        "type": "Index Scan",
+        "rows": 0,
+        "loops": 0,
+        "index": "library_pdf_selections_pkey"
+      },
+      {
+        "type": "Index Scan",
+        "rows": 0,
+        "loops": 10000,
+        "index": "page_captures_pkey"
+      },
+      {
+        "type": "Hash",
+        "rows": 0,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Hash Join",
+        "rows": 0,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Seq Scan",
+        "rows": 1,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Hash",
+        "rows": 0,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Seq Scan",
+        "rows": 0,
+        "loops": 1,
+        "index": null
+      },
+      {
+        "type": "Aggregate",
+        "rows": 1,
+        "loops": 10000,
+        "index": null
+      },
+      {
+        "type": "Function Scan",
+        "rows": 1,
+        "loops": 10000,
+        "index": null
+      },
+      {
+        "type": "Seq Scan",
+        "rows": 0,
+        "loops": 1,
+        "index": null
+      }
+    ]
+  },
+  "target_met": {
+    "search": true,
+    "pre_scan_pdf": false,
+    "during_scan_pdf": false
+  },
+  "limits": "10000 synthetic notes, four readers during a full scan; unprimed queries are not cold OS/DB caches. An independent bounded PDF loop serves arrivals during scans; extraction itself retains its parser budgets. Baseline targets and alternating warm-cache SQL-expression A/B use the same corpus/ranked rows. This is not a production or cold OS/DB cache measurement."
+}

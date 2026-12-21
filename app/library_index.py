@@ -69,6 +69,8 @@ def scan(vault=Path('/vault'), force=False, db_connect=connect):
             recover_operations(db,vault)
             existing={r['path']:r for r in db.execute('SELECT * FROM library_documents').fetchall()}
             imported={r['path'] for r in db.execute('SELECT path FROM library_import_origins').fetchall()}
+            pdf_dirty={r['document_id']:r['token'] for r in db.execute('SELECT document_id,token FROM library_pdf_dirty').fetchall()}
+            processed_dirty=[]
             sources={}
             captures=db.execute('SELECT url_hash,note_path,wiki_source_path FROM page_captures').fetchall()
             known_sources={r['url_hash'] for r in captures}
@@ -91,7 +93,7 @@ def scan(vault=Path('/vault'), force=False, db_connect=connect):
                         with db.transaction():
                             stat=target.stat();fingerprint=f'{library.INDEX_VERSION}:{stat.st_mtime_ns}:{stat.st_size}'
                             old=existing.get(relative)
-                            if not force and old and old['present'] and old['fingerprint']==fingerprint:
+                            if not force and old and old['present'] and old['fingerprint']==fingerprint and old['document_id'] not in pdf_dirty:
                                 origin,scope,identity=classify(relative,{'type':old['kind'],'managed_by':old['metadata'].get('managed_by'),'source_id':old['metadata'].get('source_id')},sources,imported)
                                 if (old['origin'],old['evidence_scope'],old['source_id'])!=(origin,scope,identity):
                                     db.execute('UPDATE library_documents SET origin=%s,evidence_scope=%s,source_id=%s WHERE path=%s',(origin,scope,identity,relative))
@@ -164,6 +166,7 @@ def scan(vault=Path('/vault'), force=False, db_connect=connect):
                                 with db.cursor().copy('COPY library_chunks(path,heading,start_line,end_line,page_number,content,match_content) FROM STDIN') as copy:
                                     for chunk in doc['chunks']:copy.write_row((relative,chunk['heading'],chunk['start_line'],chunk['end_line'],chunk.get('page_number'),chunk['content'],library.normalize_match_text(chunk['content'])))
                             db.execute('DELETE FROM library_index_errors WHERE path=%s',(relative,))
+                            if identity in pdf_dirty:processed_dirty.append((identity,pdf_dirty[identity]))
                             changed+=1
                     except Exception:
                         failed+=1
@@ -176,6 +179,10 @@ def scan(vault=Path('/vault'), force=False, db_connect=connect):
                 db.execute('UPDATE library_documents SET present=false WHERE NOT (path=ANY(%s))',(seen,))
                 from app.pdf_extract import refresh_selected
                 refresh_selected(db)
+            # Consume only tokens observed before indexing. New results arriving
+            # during this transaction remain queued for a subsequent scan.
+            for identity,token in processed_dirty:
+                db.execute('DELETE FROM library_pdf_dirty WHERE document_id=%s AND token=%s',(identity,token))
             if complete and not failed:
                 db.execute("INSERT INTO service_status(service) VALUES ('library-index') ON CONFLICT(service) DO UPDATE SET last_seen=now()")
             db.execute('''UPDATE library_index_jobs SET state=%s,seen=%s,changed=%s,failed=%s,error=%s,completed_at=now() WHERE id=%s''',

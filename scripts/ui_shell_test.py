@@ -42,6 +42,10 @@ print('Shared stylesheet, sidebar, active navigation, vault frame, login and imp
 # Knowledge routes must retain the app's authentication and CSRF boundaries.
 with urllib.request.urlopen(base+'/vault/wiki',timeout=10) as response:
     assert '/login?next=/vault/wiki' in response.url
+with urllib.request.urlopen(base+'/library/jobs',timeout=10) as response:
+    assert '/login?next=/library/jobs' in response.url
+with urllib.request.urlopen(base+'/library/note?path=Example.md',timeout=10) as response:
+    assert '/login?next=/library/note' in response.url and 'path%3DExample.md' in response.url
 try:
     request=urllib.request.Request(base+'/vault/wiki/questions',data=urllib.parse.urlencode({'question':'Docker','csrf':'invalid'}).encode())
     client.open(request,timeout=10)
@@ -54,3 +58,19 @@ try:
 except urllib.error.HTTPError as error:
     assert error.code==401
 print('Knowledge page login redirect and question authentication/CSRF checks passed')
+
+# Dashboard covers all worker roles and login destinations preserve safe local queries.
+from datetime import datetime, timezone
+from app import dashboard
+from app.main import login_destination
+now=datetime.now(timezone.utc)
+services=[{'service':name,'healthy':True,'last_seen':now,'details':{}} for name in ('worker','wiki-worker','library-worker','scheduler')]
+services.append({'service':'crawler','healthy':True,'last_seen':now,'details':{'state':'available'}})
+dashboard_page=dashboard.render({'services':services,'jobs':{'pending':0,'completed':1},'recent_jobs':[],'library':{}})
+assert ' / 6' in dashboard_page and 'Wiki worker' in dashboard_page and 'Library worker' in dashboard_page and 'Core services connected' in dashboard_page
+for destination in ('/library/jobs','/day','/day?date=2026-12-21','/library/note?path=Note.md','/library/citation?question=1&source=chunk-1','/library/repair-preview?path=Note.md','/vault/wiki/evidence?question=X&scope=all'):
+    assert login_destination(destination)==destination
+for destination in ('https://evil.invalid','//evil.invalid','/\\evil.invalid','/unknown'):
+    assert login_destination(destination)=='/'
+assert login_destination('/library/note?x=\\evil')=='/library/note'
+print('Dashboard role coverage and login return destinations passed')

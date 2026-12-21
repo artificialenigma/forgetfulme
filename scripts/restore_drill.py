@@ -14,12 +14,16 @@ def main():
     parser.add_argument('--database',required=True,type=Path)
     parser.add_argument('--vault',required=True,type=Path)
     parser.add_argument('--image',required=True)
+    parser.add_argument('--credential-env',type=Path,help='Protected original environment for offline saved-key verification')
     parser.add_argument('--postgres-image',default='postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24',help='Exact local PostgreSQL image for isolated restore')
     args=parser.parse_args()
     if not re.fullmatch(r'(?:postgres:[a-zA-Z0-9._-]+@)?sha256:[a-f0-9]{64}',args.postgres_image):parser.error('PostgreSQL image must be an exact digest or local image ID')
     for path in (args.database,args.vault):
         if not path.is_file() or not path.resolve().is_relative_to((ROOT/'backups').resolve()):parser.error('Choose a saved backup inside repository backups/')
     if not re.fullmatch(r'forgetfulme-test:[a-f0-9]{12}',args.image):parser.error('Choose a retained tested candidate image')
+    if args.credential_env:
+        env=args.credential_env.resolve()
+        if not env.is_relative_to((ROOT/'backups').resolve()) or env.name!='environment-private.env' or not env.is_file() or args.credential_env.is_symlink() or env.stat().st_mode&0o077:parser.error('Choose an owner-only protected snapshot environment')
     name='forgetfulme-restore-'+secrets.token_hex(6);network=name+'-net';volumes=[name+'-database',name+'-vault'];created=[];container=False
     def run(*parts,input=None):
         result=subprocess.run(['docker',*parts],input=input,capture_output=True)
@@ -48,14 +52,14 @@ for root,dirs,files in os.walk('/vault'):
  for filename in files:os.chown(Path(root)/filename,10001,10001)
 '''
         run('run','--rm','-i','--network','none','--user','root','--mount','type=volume,source='+volumes[1]+',target=/vault',args.image,'python','-c',extraction,input=args.vault.read_bytes())
-        environment=['-e','PGHOST='+name,'-e','PGDATABASE=forgetfulme','-e','PGUSER=forgetfulme','-e','POSTGRES_PASSWORD=disposable-restore-only','-e','ADMIN_PASSWORD=synthetic-restore-no-provider']
+        environment=([ '--env-file',str(args.credential_env.resolve()) ] if args.credential_env else [])+['-e','PGHOST='+name,'-e','PGDATABASE=forgetfulme','-e','PGUSER=forgetfulme','-e','POSTGRES_PASSWORD=disposable-restore-only',]+([] if args.credential_env else ['-e','ADMIN_PASSWORD=synthetic-restore-no-provider'])
         app=['run','--rm','-i','--network',network,'--mount','type=volume,source='+volumes[1]+',target=/vault',*environment,args.image,'python','-']
         verification='''from pathlib import Path
 import json,hashlib
 from app.db import connect
 from app.init_db import SCHEMA
 with connect() as db:
- candidates=['browser_visits','page_captures','ai_settings','vault_controls','library_documents','library_overrides','library_connections','library_question_status','wiki_questions','library_index_jobs']
+ candidates=['browser_visits','page_captures','ai_settings','vault_controls','library_documents','library_overrides','library_connections','library_question_status','wiki_questions','library_index_jobs','library_pdf_dirty']
  tables=[table for table in candidates if db.execute('SELECT to_regclass(%s) AS name',(table,)).fetchone()['name']]
  before={table:db.execute('SELECT count(*) AS n FROM '+table).fetchone()['n'] for table in tables}
  queries=[]
@@ -81,7 +85,19 @@ with connect() as db:
 '''
         result=run(*app,input=verification.encode()).decode().strip()
         print('PASS disposable DB/vault restore: '+result)
-        seed = 'from pathlib import Path\nimport hashlib,json,uuid\nfrom app.db import connect\nfrom app.pdf_extract import EXTRACTOR_VERSION\nroot=Path(\'/vault/Restore fixtures\');root.mkdir(exist_ok=True)\nfor name in (\'source.md\',\'answer.md\'):root.joinpath(name).write_text(\'# Synthetic restore fixture\\nSynthetic evidence.\\n\')\nroot.joinpath(\'selected.pdf\').write_bytes(b\'%PDF-1.7\\nSynthetic restore bytes\')\nwith connect() as db:\n    identities={}\n    for name in (\'source.md\',\'answer.md\',\'selected.pdf\'):\n        path=\'Restore fixtures/\'+name;digest=hashlib.sha256(root.joinpath(name).read_bytes()).hexdigest()\n        identities[name]=db.execute("INSERT INTO library_documents(path,title,origin,kind,fingerprint,content_hash,evidence_scope) VALUES (%s,\'Synthetic restore\',\'imported\',\'note\',\'fixture\',%s,\'imported\') RETURNING document_id",(path,digest)).fetchone()[\'document_id\']\n    db.execute("INSERT INTO library_overrides(path,excluded,reviewed,project) VALUES (\'Restore fixtures/source.md\',true,true,\'Synthetic restore\')")\n    db.execute("INSERT INTO library_connections(source,target) VALUES (\'Restore fixtures/source.md\',\'Restore fixtures/answer.md\')")\n    db.execute("INSERT INTO library_question_status(id,state,answer_path) VALUES (%s,\'resolved\',\'Restore fixtures/answer.md\')",(hashlib.sha256(uuid.uuid4().bytes).hexdigest(),))\n    citations=[dict(id=\'synthetic-source\',document_id=str(identities[\'source.md\']),revision=hashlib.sha256(root.joinpath(\'source.md\').read_bytes()).hexdigest(),excerpt=\'Synthetic evidence.\',path=\'Restore fixtures/source.md\',start_line=2,end_line=2)]\n    db.execute("INSERT INTO wiki_questions(id,question,state,answer,citations,scope) VALUES (%s,\'Synthetic restore question\',\'complete\',\'Synthetic answer\',%s::jsonb,\'all\')",(uuid.uuid4(),json.dumps(citations)))\n    pdf=identities[\'selected.pdf\'];revision=hashlib.sha256(root.joinpath(\'selected.pdf\').read_bytes()).hexdigest()\n    db.execute(\'INSERT INTO library_pdf_selections(document_id) VALUES (%s)\',(pdf,))\n    db.execute("INSERT INTO library_pdf_jobs(document_id,revision,state,extractor_version,pages_total,pages_with_text) VALUES (%s,%s,\'succeeded\',%s,1,1)",(pdf,revision,EXTRACTOR_VERSION))\n    db.execute(\'INSERT INTO library_pdf_pages(document_id,revision,page,text,text_hash,words,extractor_version) VALUES (%s,%s,1,%s,%s,2,%s)\',(pdf,revision,\'Synthetic evidence.\',hashlib.sha256(b\'Synthetic evidence.\').hexdigest(),EXTRACTOR_VERSION))\n    tables=[\'library_documents\',\'library_overrides\',\'library_connections\',\'library_question_status\',\'wiki_questions\',\'library_index_jobs\',\'library_pdf_selections\',\'library_pdf_jobs\',\'library_pdf_pages\']\n    db.execute(\'CREATE TABLE fm_restore_expected(name text PRIMARY KEY,digest text NOT NULL)\')\n    for table in tables:\n        rows=db.execute(\'SELECT to_jsonb(t) AS value FROM \'+table+\' t ORDER BY to_jsonb(t)::text\').fetchall()\n        digest=hashlib.sha256(json.dumps(rows,sort_keys=True,default=str).encode()).hexdigest()\n        db.execute(\'INSERT INTO fm_restore_expected(name,digest) VALUES (%s,%s)\',(table,digest))\nprint(\'Synthetic nonempty restore state prepared\')\n'
+        if args.credential_env:
+            original_key_check="""from app.db import connect
+from app.ai_provider import secret_key
+import json
+with connect() as db:
+ n=db.execute('SELECT count(*) AS n FROM ai_settings WHERE api_key IS NOT NULL').fetchone()['n']
+ # Only aggregate validity leaves the offline container; no key or provider settings output.
+ valid=db.execute('SELECT count(*) AS n FROM ai_settings WHERE api_key IS NOT NULL AND length(pgp_sym_decrypt(api_key,%s))>=0',(secret_key(),)).fetchone()['n']
+ assert valid==n
+ print(json.dumps({'saved_encrypted_credentials':n,'decryption':'passed' if n else 'not_applicable_no_saved_key','provider_calls':0}))
+"""
+            print('Original-key recovery: '+run(*app,input=original_key_check.encode()).decode().strip())
+        seed = 'from pathlib import Path\nimport hashlib,json,uuid\nfrom app.db import connect\nfrom app.pdf_extract import EXTRACTOR_VERSION\nroot=Path(\'/vault/Restore fixtures\');root.mkdir(exist_ok=True)\nfor name in (\'source.md\',\'answer.md\'):root.joinpath(name).write_text(\'# Synthetic restore fixture\\nSynthetic evidence.\\n\')\nroot.joinpath(\'selected.pdf\').write_bytes(b\'%PDF-1.7\\nSynthetic restore bytes\')\nwith connect() as db:\n    identities={}\n    for name in (\'source.md\',\'answer.md\',\'selected.pdf\'):\n        path=\'Restore fixtures/\'+name;digest=hashlib.sha256(root.joinpath(name).read_bytes()).hexdigest()\n        identities[name]=db.execute("INSERT INTO library_documents(path,title,origin,kind,fingerprint,content_hash,evidence_scope) VALUES (%s,\'Synthetic restore\',\'imported\',\'note\',\'fixture\',%s,\'imported\') RETURNING document_id",(path,digest)).fetchone()[\'document_id\']\n    db.execute("INSERT INTO library_overrides(path,excluded,reviewed,project) VALUES (\'Restore fixtures/source.md\',true,true,\'Synthetic restore\')")\n    db.execute("INSERT INTO library_connections(source,target) VALUES (\'Restore fixtures/source.md\',\'Restore fixtures/answer.md\')")\n    db.execute("INSERT INTO library_question_status(id,state,answer_path) VALUES (%s,\'resolved\',\'Restore fixtures/answer.md\')",(hashlib.sha256(uuid.uuid4().bytes).hexdigest(),))\n    citations=[dict(id=\'synthetic-source\',document_id=str(identities[\'source.md\']),revision=hashlib.sha256(root.joinpath(\'source.md\').read_bytes()).hexdigest(),excerpt=\'Synthetic evidence.\',path=\'Restore fixtures/source.md\',start_line=2,end_line=2)]\n    db.execute("INSERT INTO wiki_questions(id,question,state,answer,citations,scope) VALUES (%s,\'Synthetic restore question\',\'complete\',\'Synthetic answer\',%s::jsonb,\'all\')",(uuid.uuid4(),json.dumps(citations)))\n    pdf=identities[\'selected.pdf\'];revision=hashlib.sha256(root.joinpath(\'selected.pdf\').read_bytes()).hexdigest()\n    db.execute(\'INSERT INTO library_pdf_selections(document_id) VALUES (%s)\',(pdf,))\n    db.execute("INSERT INTO library_pdf_jobs(document_id,revision,state,extractor_version,pages_total,pages_with_text) VALUES (%s,%s,\'succeeded\',%s,1,1)",(pdf,revision,EXTRACTOR_VERSION))\n    db.execute(\'INSERT INTO library_pdf_pages(document_id,revision,page,text,text_hash,words,extractor_version) VALUES (%s,%s,1,%s,%s,2,%s)\',(pdf,revision,\'Synthetic evidence.\',hashlib.sha256(b\'Synthetic evidence.\').hexdigest(),EXTRACTOR_VERSION))\n    db.execute(\'INSERT INTO library_pdf_dirty(document_id,token) VALUES (%s,%s)\',(pdf,uuid.uuid4()))\n    tables=[\'library_pdf_dirty\',\'library_documents\',\'library_overrides\',\'library_connections\',\'library_question_status\',\'wiki_questions\',\'library_index_jobs\',\'library_pdf_selections\',\'library_pdf_jobs\',\'library_pdf_pages\']\n    db.execute(\'CREATE TABLE fm_restore_expected(name text PRIMARY KEY,digest text NOT NULL)\')\n    for table in tables:\n        rows=db.execute(\'SELECT to_jsonb(t) AS value FROM \'+table+\' t ORDER BY to_jsonb(t)::text\').fetchall()\n        digest=hashlib.sha256(json.dumps(rows,sort_keys=True,default=str).encode()).hexdigest()\n        db.execute(\'INSERT INTO fm_restore_expected(name,digest) VALUES (%s,%s)\',(table,digest))\nprint(\'Synthetic nonempty restore state prepared\')\n'
         run(*app,input=seed.encode())
         credential_fixture="""from app.db import connect
 from app.ai_provider import secret_key
@@ -101,7 +117,7 @@ with connect() as db:
  expected=db.execute('SELECT * FROM fm_restore_expected ORDER BY name').fetchall()
  for entry in expected:
   table=entry['name']
-  assert table in {'library_documents','library_overrides','library_connections','library_question_status','wiki_questions','library_index_jobs','library_pdf_selections','library_pdf_jobs','library_pdf_pages'}
+  assert table in {'library_pdf_dirty','library_documents','library_overrides','library_connections','library_question_status','wiki_questions','library_index_jobs','library_pdf_selections','library_pdf_jobs','library_pdf_pages'}
   rows=db.execute('SELECT to_jsonb(t) AS value FROM '+table+' t ORDER BY to_jsonb(t)::text').fetchall()
   assert hashlib.sha256(json.dumps(rows,sort_keys=True,default=str).encode()).hexdigest()==entry['digest']
  from app.ai_provider import secret_key

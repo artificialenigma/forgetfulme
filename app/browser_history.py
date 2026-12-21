@@ -6,7 +6,7 @@ from app.layout import render_page
 import secrets
 import uuid
 from datetime import datetime, timezone
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
@@ -20,7 +20,8 @@ router = APIRouter()
 def admin(request: Request):
     if not session_valid(request.cookies.get(COOKIE)):
         if request.method == "GET":
-            raise HTTPException(303, "Sign in required", headers={"Location": "/login?next=" + request.url.path})
+            destination = request.url.path + ("?" + request.url.query if request.url.query else "")
+            raise HTTPException(303, "Sign in required", headers={"Location": "/login?next=" + quote(destination, safe="/")})
         raise HTTPException(401, "Sign in to continue")
 
 
@@ -42,7 +43,10 @@ async def form(request):
     body = await request.body()
     if len(body) > 4096:
         raise HTTPException(413, "Form too large")
-    data = parse_qs(body.decode())
+    try:
+        data = parse_qs(body.decode())
+    except UnicodeDecodeError:
+        raise HTTPException(400, "Invalid form encoding")
     if not secrets.compare_digest(data.get("csrf", [""])[0].encode(), csrf(request).encode()):
         raise HTTPException(403, "Reload this page and try again")
     return data
@@ -130,18 +134,6 @@ def ingest(batch: Batch, request: Request):
             db.execute("INSERT INTO page_captures(url_hash,url) VALUES (%s,%s) ON CONFLICT(url_hash) DO UPDATE SET state='pending',attempts=0,error=NULL,next_attempt_at=now() WHERE page_captures.error='Vault cleared; waiting for a new browsing import' AND NOT page_captures.excluded AND NOT page_captures.cancelled", (hashlib.sha256(page_url.encode()).hexdigest(),page_url))
         db.execute('UPDATE browser_devices SET last_seen=now() WHERE id=%s', (device['id'],))
     return {'accepted': len(batch.visits), 'inserted': inserted}
-
-
-@router.get('/history', dependencies=[Depends(admin)])
-def history(page_number: int = Query(1, alias="page", ge=1, le=1_000_000)):
-    from app.history_view import render_history
-    with connect() as db:
-        stats = db.execute('SELECT count(*) AS n,count(*) FILTER (WHERE obsidian_exported_at IS NULL) AS pending FROM browser_visits').fetchone()
-        count = stats['n']
-        pages = max(1, (count + 49) // 50)
-        current = min(page_number, pages)
-        rows = db.execute('SELECT v.url,v.title,v.visited_at,d.name FROM browser_visits v JOIN browser_devices d ON d.id=v.device_id ORDER BY visited_at DESC,v.id DESC LIMIT 50 OFFSET %s', ((current-1)*50,)).fetchall()
-    return HTMLResponse(render_history(rows, count, current, pages, stats['pending']))
 
 
 @router.get('/history/import', dependencies=[Depends(admin)])

@@ -36,11 +36,13 @@ def knowledge(request: Request):
     if document:body+='<p>Evidence is restricted to the chosen source. <a href="/vault/wiki">Clear source restriction</a></p>'
     body += f'<form method="post" action="/vault/wiki/questions"><input type="hidden" name="csrf" value="{csrf(request)}"><label for="question">Question</label><input id="question" name="question" required maxlength="1000" placeholder="What do my sources say about Docker?"><label for="scope">Evidence scope</label><select id="scope" name="scope"><option value="archive">Browsing captures only</option><option value="all"{chosen}>Include my imported notes — send matching excerpts to the configured AI provider</option></select>{project_control}{source_control}<button type="submit">Ask AI</button><button type="submit" formmethod="get" formaction="/vault/wiki/evidence">Preview evidence locally</button></form><p>Reload this page to see completed answers.</p></section>'
     for item in questions:
-        body += '<section class="panel content-panel"><h2>'+html.escape(item['question'])+'</h2><p>'+html.escape(item['state'])+'</p>'
+        body += '<section class="panel content-panel"><h2>'+html.escape(item['question'])+'</h2><p>'+html.escape({'answered':'Answer ready','insufficient_evidence':'Insufficient evidence','provider_error':'Provider error','publication_conflict':'Publication conflict','pending':'Queued'}.get(item.get('outcome','pending'),item['state']))+'</p>'
         if item['answer']:
             body += '<p class="wiki-answer">'+html.escape(item['answer']).replace('\n','<br>')+'</p><ul>'
-            body += ''.join('<li><a href="'+html.escape(c['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+html.escape(c['title'])+'</a> · Obsidian source ID: <code>'+html.escape(c['id'])+'</code></li>' for c in item['citations'])+'</ul><p>Answer saved in Forgetful Me/wiki/queries.</p>'
+            body += ''.join('<li><a href="'+html.escape(c['url'],quote=True)+'" target="_blank" rel="noopener noreferrer">'+html.escape(c['title'])+'</a> · Obsidian source ID: <code>'+html.escape(c['id'])+'</code></li>' for c in item['citations'])+'</ul>'+('<p>Answer saved in Forgetful Me/wiki/queries.</p>' if item.get('outcome')=='answered' else '<p>No supported answer was saved. Refine the question or review the available evidence.</p>')
         if item['error']: body += '<p role="alert">'+html.escape(item['error'])+'</p>'
+        if item.get('outcome')=='provider_error':
+            body += f'<form method="post" action="/vault/wiki/questions/{item["id"]}/retry"><input type="hidden" name="csrf" value="{csrf(request)}"><button>Retry provider request</button></form>'
         body += '</section>'
     return render_page(body,'Knowledge wiki','/vault/wiki')
 
@@ -90,3 +92,14 @@ def preview_evidence(request:Request):
         body+='<article class="library-result"><h3>'+esc(row['title'])+'</h3><p>'+esc(row['path'])+' · '+esc(row['heading'])+'</p><pre class="note-content">'+esc(row['content'])+'</pre></article>'
     body+='<p><a href="/vault/wiki?'+esc(urlencode(dict(scope=scope,project=project,document_id=document)))+'">Return to Ask</a></p></section>'
     return render_page(body,'Evidence preview','/vault/wiki')
+
+
+@router.post('/vault/wiki/questions/{question_id}/retry',dependencies=[Depends(admin)])
+async def retry_question(question_id:uuid.UUID,request:Request):
+    await form(request)
+    from app.ai_provider import settings
+    if not settings()['enabled']:raise HTTPException(409,'AI is paused; enable it explicitly before retrying.')
+    with connect() as db:
+        changed=db.execute("UPDATE wiki_questions SET state='pending',outcome='pending',error=NULL,answer=NULL,citations='[]'::jsonb,completed_at=NULL WHERE id=%s AND state='failed' AND outcome='provider_error'",(question_id,)).rowcount
+    if not changed:raise HTTPException(409,'Only failed provider requests can be retried.')
+    return RedirectResponse('/vault/wiki',status_code=303)

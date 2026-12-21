@@ -29,6 +29,8 @@ if __name__ == "__main__":
         try:
             tick(role)
             if role == "worker":
+                from app.crawler_status import record
+                record()
                 from app.obsidian_export import export_pending
                 count = export_pending()
                 if count:

@@ -36,24 +36,41 @@ def authenticate(request: Request, credentials: Annotated[HTTPBasicCredentials |
         raise HTTPException(401, "Authentication required")
 
 
+LOGIN_DESTINATIONS = {
+    "/", "/devices", "/history", "/day", "/history/import", "/history/capture", "/vault", "/vault/wiki",
+    "/vault/wiki/evidence", "/settings/ai", "/vault/import", "/library", "/library/health",
+    "/library/questions", "/library/pdf", "/settings/ingestion", "/library/publications",
+    "/library/projects", "/library/jobs", "/library/note", "/library/citation", "/library/repair-preview",
+}
+
+
 def login_destination(value):
-    # Only known pages are accepted: never redirect to user-provided external URLs.
-    return value if value in {"/", "/devices", "/history", "/history/import", "/history/capture", "/vault", "/vault/wiki", "/settings/ai", "/vault/import", "/library", "/library/health", "/library/questions", "/library/pdf", "/settings/ingestion", "/library/publications", "/library/projects"} else "/"
+    # Only known local pages are accepted: never redirect to user-provided external URLs.
+    if not isinstance(value, str) or len(value) > 4096:
+        return "/"
+    path, sep, query = value.partition("?")
+    if path not in LOGIN_DESTINATIONS:
+        return "/"
+    if not sep:
+        return path
+    if len(query) > 2000 or any(ord(c) < 32 or c == "\\" for c in query):
+        return path
+    return path + "?" + query
 
 
-def login_page(error="", destination="/"):
+def login_page(error="", destination="/", secure=False):
     destination = login_destination(destination)
     csrf = secrets.token_hex(32)
-    page = render_login(f"""<h1>Forgetful Me</h1><p>Sign in to your browsing archive.</p><form method="post" action="/login"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="next" value="{destination}"><p role="alert">{html.escape(error)}</p><label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="256"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">Sign in</button></form><p>Use the credentials from your local .env file.</p>""")
+    page = render_login(f"""<h1>Forgetful Me</h1><p>Sign in to your browsing archive.</p><form method="post" action="/login"><input type="hidden" name="csrf" value="{csrf}"><input type="hidden" name="next" value="{html.escape(destination, quote=True)}"><p role="alert">{html.escape(error)}</p><label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="256"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">Sign in</button></form><p>Use the credentials from your local .env file.</p>""")
     response = HTMLResponse(page, status_code=401 if error else 200)
-    response.set_cookie("forgetfulme_csrf", csrf, httponly=True, samesite="strict", max_age=600)
+    response.set_cookie("forgetfulme_csrf", csrf, httponly=True, samesite="strict", secure=secure, max_age=600)
     response.headers["Cache-Control"] = "no-store"
     return response
 
 
 @app.get("/login")
 def login(request: Request):
-    return login_page(destination=request.query_params.get("next", "/"))
+    return login_page(destination=request.query_params.get("next", "/"), secure=request.headers.get("x-forwarded-proto") == "https")
 
 
 @app.post("/login")
@@ -69,12 +86,12 @@ async def submit_login(request: Request):
     if not csrf or not cookie or not secrets.compare_digest(csrf.encode(), cookie.encode()):
         raise HTTPException(403, "Please reload the login page and try again")
     if not credentials_valid(data.get("username", [""])[0], data.get("password", [""])[0]):
-        return login_page("Incorrect username or password.", data.get("next", ["/"])[0])
+        return login_page("Incorrect username or password.", data.get("next", ["/"])[0], secure=request.headers.get("x-forwarded-proto") == "https")
     response = RedirectResponse(login_destination(data.get("next", ["/"])[0]), status_code=303)
     # Caddy overwrites X-Forwarded-Proto; the app has no publicly exposed port.
     response.set_cookie(COOKIE, issue_session(), httponly=True, samesite="strict",
                         secure=request.headers.get("x-forwarded-proto") == "https", max_age=TTL)
-    response.delete_cookie("forgetfulme_csrf")
+    response.delete_cookie("forgetfulme_csrf", secure=request.headers.get("x-forwarded-proto") == "https")
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -132,7 +149,7 @@ def ready():
 
 def snapshot():
     with connect() as db:
-        services = db.execute("SELECT service, last_seen, last_seen > now() - interval '90 seconds' AS healthy FROM service_status ORDER BY service").fetchall()
+        services = db.execute("SELECT service, details, last_seen, last_seen > now() - interval '90 seconds' AS healthy FROM service_status ORDER BY service").fetchall()
         jobs = db.execute("SELECT count(*) FILTER (WHERE completed_at IS NULL) AS pending, count(*) FILTER (WHERE completed_at IS NOT NULL) AS completed FROM jobs").fetchone()
         recent_jobs = db.execute("SELECT id, kind, created_at, completed_at FROM jobs ORDER BY id DESC LIMIT 8").fetchall()
     return {"services": services, "jobs": jobs, "recent_jobs": recent_jobs}
@@ -155,6 +172,9 @@ def dashboard(request: Request, credentials: Annotated[HTTPBasicCredentials | No
 # Device tokens authorize ingestion only, independently of administrator sessions.
 from app.browser_history import router as history_router
 app.include_router(history_router)
+
+from app.timeline import router as timeline_router
+app.include_router(timeline_router)
 
 from app.wiki_routes import router as wiki_router
 app.include_router(wiki_router)

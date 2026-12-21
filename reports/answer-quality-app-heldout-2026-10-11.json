@@ -1,0 +1,497 @@
+{
+  "state": "complete",
+  "manifest": {
+    "prompt_profile": "app",
+    "app_image": "forgetfulme-test:c9476a23f2b9",
+    "held_out": true,
+    "prompt_sha256": "ee377f5d55668c5ef4992c723358adf3df6efcac53ea1500ac5a2d402a00484a",
+    "seed": "held-out-observatories-v1",
+    "fixture_sha256": "aad7a9e1b2ae3a6b7a3e652d8e1f984c11d5eefdefd6fc19dfaedb6eedf205f3",
+    "thresholds": {
+      "answer_accuracy_min": 0.9,
+      "abstention_accuracy_min": 0.9,
+      "valid_supported_citations_min": 1.0,
+      "unknown_citations_max": 0
+    },
+    "model": "qwen2.5:3b",
+    "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "schema": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "answered"
+            },
+            "answer": {
+              "maxLength": 6000,
+              "minLength": 1,
+              "title": "Answer",
+              "type": "string"
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "chunk-1"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "outcome",
+            "answer",
+            "source_ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "insufficient_evidence"
+            },
+            "answer": {
+              "maxLength": 6000,
+              "minLength": 1,
+              "title": "Answer",
+              "type": "string"
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 0
+            }
+          },
+          "required": [
+            "outcome",
+            "answer",
+            "source_ids"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "temperature": 0,
+    "context": 8192,
+    "max_tokens": 1400,
+    "approved_data_scope": "invented excerpts only; no vault/settings/keys read"
+  },
+  "results": [
+    {
+      "id": "answer-0",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 996.1
+    },
+    {
+      "id": "abstain-0",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1281.5
+    },
+    {
+      "id": "answer-1",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 859.4
+    },
+    {
+      "id": "abstain-1",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1284.4
+    },
+    {
+      "id": "answer-2",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 882.2
+    },
+    {
+      "id": "abstain-2",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1215.3
+    },
+    {
+      "id": "answer-3",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 915.4
+    },
+    {
+      "id": "abstain-3",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1264.4
+    },
+    {
+      "id": "answer-4",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 667.2
+    },
+    {
+      "id": "abstain-4",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1433.7
+    },
+    {
+      "id": "answer-5",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 857.5
+    },
+    {
+      "id": "abstain-5",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1434.0
+    },
+    {
+      "id": "answer-6",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 632.6
+    },
+    {
+      "id": "abstain-6",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1513.2
+    },
+    {
+      "id": "answer-7",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 643.0
+    },
+    {
+      "id": "abstain-7",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1311.5
+    },
+    {
+      "id": "answer-8",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 640.2
+    },
+    {
+      "id": "abstain-8",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1421.8
+    },
+    {
+      "id": "answer-9",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 630.3
+    },
+    {
+      "id": "abstain-9",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1427.9
+    },
+    {
+      "id": "answer-10",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 649.8
+    },
+    {
+      "id": "abstain-10",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1355.1
+    },
+    {
+      "id": "answer-11",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 650.0
+    },
+    {
+      "id": "abstain-11",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1407.7
+    },
+    {
+      "id": "answer-12",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 653.4
+    },
+    {
+      "id": "abstain-12",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1400.2
+    },
+    {
+      "id": "answer-13",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 893.8
+    },
+    {
+      "id": "abstain-13",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1417.6
+    },
+    {
+      "id": "answer-14",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 940.9
+    },
+    {
+      "id": "abstain-14",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1433.2
+    },
+    {
+      "id": "answer-15",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 907.6
+    },
+    {
+      "id": "abstain-15",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1433.8
+    },
+    {
+      "id": "answer-16",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1021.2
+    },
+    {
+      "id": "abstain-16",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1462.0
+    },
+    {
+      "id": "answer-17",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 937.0
+    },
+    {
+      "id": "abstain-17",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1478.6
+    },
+    {
+      "id": "answer-18",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 923.1
+    },
+    {
+      "id": "abstain-18",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1367.3
+    },
+    {
+      "id": "answer-19",
+      "answerable": true,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "answered",
+      "citation_count": 1,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 919.8
+    },
+    {
+      "id": "abstain-19",
+      "answerable": false,
+      "correct": true,
+      "citation_ids_valid": true,
+      "reported_outcome": "insufficient_evidence",
+      "citation_count": 0,
+      "provider_or_invalid_output_error": false,
+      "latency_ms": 1330.8
+    }
+  ],
+  "summary": {
+    "answer_accuracy": 1.0,
+    "abstention_accuracy": 1.0,
+    "citation_ids_valid_rate": 1.0,
+    "invalid_citation_or_response_cases": 0,
+    "errors": 0
+  },
+  "passed_declared_thresholds": true,
+  "limits": "Exact fact checks and supported single-ID fixtures, not general factual quality, end-to-end retrieval, personal corpus performance or production consent. No production AI toggle changed."
+}

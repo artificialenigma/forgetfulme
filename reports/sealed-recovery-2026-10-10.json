@@ -1,0 +1,13 @@
+{
+  "snapshot": "recovery-20261010T085510587175Z",
+  "bundle": "recovery-20261010T085510587175Z.aesgcm",
+  "bundle_sha256": "cf184be7dcf718b1181169cb52e12d53329659f1ca7edd4334ce3d01013955ee",
+  "encrypted_bytes": 290723872,
+  "algorithm": "AES-256-GCM; random key and nonce per bundle; authenticated header",
+  "verified_files": 13,
+  "matching_key_roundtrip": "passed",
+  "wrong_key_authentication": "rejected",
+  "local_permissions": "owner only; key in separate protected directory",
+  "off_host_transfer": false,
+  "remaining": "Choose off-host destination and a separate protected key escrow; rehearsed local sealing does not prove remote restore or disaster recovery."
+}

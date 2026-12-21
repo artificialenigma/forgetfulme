@@ -112,9 +112,10 @@ def show_note(request:Request):
     for raw in row['metadata'].get('links',[]):
         for destination in library.resolve_link(path,raw,paths,aliases):
             body+=f'<li><a href="{esc(note_url(destination))}">{esc(raw.split("|")[-1])}</a></li>'
+    body+='</ul>'
     from app.pdf_routes import controls as pdf_controls
     body+=pdf_controls(request,row)
-    body+='</ul><h3>Note content</h3>' 
+    body+='<h3>Note content</h3>'
     if target.suffix.lower()=='.md' and target.stat().st_size<=library.MAX_NOTE:
         from app.library_index import snapshot
         from app.reading import render

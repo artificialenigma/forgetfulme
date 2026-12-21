@@ -420,11 +420,11 @@ def search(query='',origin='',kind='',tag='',project='',review='',limit=50,offse
         # Limit within each underlying source before truncating candidates. A long
         # title-matched note cannot crowd every other source out of AI context.
         sql='WITH ranked AS (SELECT '+fields+""",
-            ts_rank_cd(to_tsvector('simple',c.match_content),to_tsquery('simple',%s),32) +
-            ts_rank_cd(to_tsvector('simple',d.match_title),to_tsquery('simple',%s),32)*0.5 +
-            (SELECT count(*) FROM unnest(%s::text[]) AS token(word) WHERE to_tsvector('simple',c.match_content) @@ plainto_tsquery('simple',word) OR to_tsvector('simple',d.match_title) @@ plainto_tsquery('simple',word))*2 AS score
+            ts_rank_cd(c.match_vector,to_tsquery('simple',%s),32) +
+            ts_rank_cd(d.match_vector,to_tsquery('simple',%s),32)*0.5 +
+            (SELECT count(*) FROM unnest(%s::text[]) AS token(word) WHERE c.match_vector @@ plainto_tsquery('simple',word) OR d.match_vector @@ plainto_tsquery('simple',word))*2 AS score
             FROM library_chunks c JOIN library_documents d USING(path) LEFT JOIN library_overrides o USING(path)
-            WHERE """+condition+""" AND (to_tsvector('simple',c.match_content) @@ to_tsquery('simple',%s) OR to_tsvector('simple',d.match_title) @@ to_tsquery('simple',%s)))"""
+            WHERE """+condition+""" AND (c.match_vector @@ to_tsquery('simple',%s) OR d.match_vector @@ to_tsquery('simple',%s)))"""
         if for_ai:
             sql+=""", diverse AS (SELECT *,row_number() OVER(PARTITION BY coalesce(nullif(source_id,''),document_id::text) ORDER BY score DESC,reviewed DESC,path,start_line) AS source_rank FROM ranked)
                 SELECT * FROM diverse WHERE source_rank<=2"""

@@ -1,0 +1,9 @@
+# Validate with a synthetic hostname before migration. Requires Compose !override support.
+# Deploy only after choosing a real hostname, port/firewall/TLS and restore verification.
+services:
+  proxy:
+    ports: !override
+      - '${SERVER_BIND_ADDRESS:-0.0.0.0}:80:80'
+      - '${SERVER_BIND_ADDRESS:-0.0.0.0}:443:443'
+    environment:
+      SITE_ADDRESS: ${SERVER_HOSTNAME:?Set the real server DNS hostname for HTTPS}

@@ -24,13 +24,17 @@ MEMORY_BYTES = 384 * 1024 * 1024
 CPU_SECONDS = 20
 WALL_SECONDS = 30
 MAX_OUTPUT = 10 * 1024 * 1024
-EXTRACTOR_VERSION = 'pypdf-6.19.0/text-v1'
+EXTRACTOR_VERSION = 'pypdf-7.4.2/text-v1'
 STATES = {'pending','running','succeeded','failed','not_pdf','corrupt','encrypted','ocr_required','budget_exceeded','superseded','cancelled'}
 
 PDF_SCHEMA = """
 CREATE TABLE IF NOT EXISTS library_pdf_selections (
  document_id uuid PRIMARY KEY REFERENCES library_documents(document_id) ON DELETE CASCADE,
  enabled boolean NOT NULL DEFAULT true, selected_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS library_pdf_dirty (
+ document_id uuid PRIMARY KEY REFERENCES library_documents(document_id) ON DELETE CASCADE,
+ token uuid NOT NULL
 );
 CREATE TABLE IF NOT EXISTS library_pdf_jobs (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -186,6 +190,12 @@ def _document(db, identity):
         WHERE d.document_id=%s''',(identity,)).fetchone()
 
 
+def mark_dirty(db, identity):
+    # Separate row avoids waiting on a full scan's document updates. A new token
+    # cannot be consumed by an older scan that observed a prior PDF result.
+    db.execute('INSERT INTO library_pdf_dirty(document_id,token) VALUES (%s,%s) ON CONFLICT(document_id) DO UPDATE SET token=excluded.token',(identity,uuid.uuid4()))
+
+
 def queue(document_id, retry=False, vault=Path('/vault')):
     """Explicitly select a catalogued revision. Existing source bytes stay intact."""
     from app.db import connect
@@ -211,7 +221,7 @@ def queue(document_id, retry=False, vault=Path('/vault')):
               state=CASE WHEN library_pdf_jobs.state IN ('cancelled','superseded') OR (%s AND library_pdf_jobs.state NOT IN ('running','succeeded')) THEN 'pending' ELSE library_pdf_jobs.state END,
               error=CASE WHEN library_pdf_jobs.state IN ('cancelled','superseded') OR (%s AND library_pdf_jobs.state NOT IN ('running','succeeded')) THEN NULL ELSE library_pdf_jobs.error END
             RETURNING id''',(identity,revision,EXTRACTOR_VERSION,retry,retry)).fetchone()
-        db.execute("UPDATE library_documents SET fingerprint='' WHERE document_id=%s",(identity,))
+        mark_dirty(db,identity)
     return job['id']
 
 
@@ -225,7 +235,7 @@ def disable(document_id):
             raise ValueError('PDF not indexed')
         db.execute('''UPDATE library_pdf_selections SET enabled=false WHERE document_id=%s''',(identity,))
         db.execute("UPDATE library_pdf_jobs SET state='cancelled',error='PDF extraction disabled',completed_at=now() WHERE document_id=%s AND state IN ('pending','running')",(identity,))
-        db.execute("UPDATE library_documents SET fingerprint='' WHERE document_id=%s",(identity,))
+        mark_dirty(db,identity)
 
 
 def refresh_selected(db):
@@ -254,6 +264,7 @@ def process_one(vault=Path('/vault')):
         doc=_document(db,job['document_id'])
         if not doc or doc['excluded']:
             db.execute("UPDATE library_pdf_jobs SET state='cancelled',error='PDF excluded from processing',completed_at=now() WHERE id=%s",(job['id'],))
+            mark_dirty(db,job['document_id'])
             return True
         db.execute("UPDATE library_pdf_jobs SET state='running',attempts=attempts+1,started_at=now(),completed_at=NULL,error=NULL WHERE id=%s",(job['id'],))
     try:
@@ -287,7 +298,7 @@ def process_one(vault=Path('/vault')):
                     (job['document_id'],job['revision'],page['page'],page['text'],text_hash,len(word_tokens(page['text'])),EXTRACTOR_VERSION))
         db.execute('''UPDATE library_pdf_jobs SET state=%s,error=%s,pages_total=%s,pages_with_text=%s,text_chars=%s,completed_at=now() WHERE id=%s''',
             (result['state'],result['error'],result['pages_total'],result['pages_with_text'],result['text_chars'],job['id']))
-        db.execute("UPDATE library_documents SET fingerprint='' WHERE document_id=%s",(job['document_id'],))
+        mark_dirty(db,job['document_id'])
     request_scan('incremental')
     return True
 

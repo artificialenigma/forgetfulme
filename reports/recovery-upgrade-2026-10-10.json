@@ -1,0 +1,19 @@
+{
+  "snapshot": "recovery-20261010T085510587175Z",
+  "app_image": "sha256:0e1eab7969e8152454113779ab8c71df3bd924b3ba516667de3ca1bca00597fb",
+  "matched_manifest_hashes_permissions": "passed",
+  "writer_quiescence": "proxy/app writers/desktop/archive/backup/crawler stopped; original running states restored",
+  "database_migrations": 2,
+  "restored_files": 11379,
+  "preserved_rows_settings": "passed",
+  "saved_provider_keys": 0,
+  "original_key_recovery": "not_applicable_no_saved_key",
+  "synthetic_key_roundtrip_and_wrong_key": "passed",
+  "authenticated_restored_pages": 6,
+  "content_regular_files": 0,
+  "desktop_config_regular_files": 384,
+  "nonempty_binary_hidden_content_fixture": "passed",
+  "providers": false,
+  "published_ports": false,
+  "limits": "Forward restore and immutable row/file validation; arbitrary old-code/new-schema and whole-stack rollback are not certified. Off-host copy and interactive companion acceptance remain."
+}

@@ -113,7 +113,8 @@ with tempfile.TemporaryDirectory() as temporary:
     with patch('app.ai_provider.settings',return_value={'enabled':True}),patch.object(library,'search',return_value=old_hits),patch.object(wiki,'ollama_chat') as provider:
         assert wiki.answer_one(vault)
         provider.assert_not_called()
-    assert execute('SELECT state FROM wiki_questions WHERE id=%s',(queued,))['state']=='failed'
+    blocked=execute('SELECT state,outcome,citations FROM wiki_questions WHERE id=%s',(queued,))
+    assert blocked['state']=='complete' and blocked['outcome']=='insufficient_evidence' and blocked['citations']==[]
     execute('UPDATE library_overrides SET excluded=false WHERE path=%s',(private,))
     paused=queue(MARKER,'all')
     with patch('app.ai_provider.settings',return_value={'enabled':False}),patch.object(wiki,'ollama_chat') as provider:

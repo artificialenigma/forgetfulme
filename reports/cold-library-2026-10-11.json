@@ -1,0 +1,256 @@
+{
+  "cases": [
+    {
+      "case": 0,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.504112,
+      "latency_ms": {
+        "postgres_buffers_cold": 527.9550420000305,
+        "warm_repeat": 505.0911250000354
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 1,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.533394,
+      "latency_ms": {
+        "postgres_buffers_cold": 507.3630420001791,
+        "warm_repeat": 495.31862500043644
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 2,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.549075,
+      "latency_ms": {
+        "postgres_buffers_cold": 594.8722080001971,
+        "warm_repeat": 553.4711669997705
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 3,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.521063,
+      "latency_ms": {
+        "postgres_buffers_cold": 505.23070899998856,
+        "warm_repeat": 524.0809589995479
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 4,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.530247,
+      "latency_ms": {
+        "postgres_buffers_cold": 506.9026250002935,
+        "warm_repeat": 542.107959000532
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 5,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.733928,
+      "latency_ms": {
+        "postgres_buffers_cold": 550.3294589998404,
+        "warm_repeat": 561.242458000379
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 6,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.626749,
+      "latency_ms": {
+        "postgres_buffers_cold": 627.7452080003059,
+        "warm_repeat": 530.6363749996308
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 7,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.628751,
+      "latency_ms": {
+        "postgres_buffers_cold": 509.812334000344,
+        "warm_repeat": 500.29662599990843
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 8,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.54212,
+      "latency_ms": {
+        "postgres_buffers_cold": 526.6419999998107,
+        "warm_repeat": 507.7947919999133
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 9,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.581776,
+      "latency_ms": {
+        "postgres_buffers_cold": 525.9308750000855,
+        "warm_repeat": 494.04037600015727
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 10,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.569052,
+      "latency_ms": {
+        "postgres_buffers_cold": 505.16541700017115,
+        "warm_repeat": 495.101251000051
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 11,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.600862,
+      "latency_ms": {
+        "postgres_buffers_cold": 529.2234580001605,
+        "warm_repeat": 522.7476249992833
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 12,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.58889,
+      "latency_ms": {
+        "postgres_buffers_cold": 533.5578760004864,
+        "warm_repeat": 480.9113339997566
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 13,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.601385,
+      "latency_ms": {
+        "postgres_buffers_cold": 584.5455009994112,
+        "warm_repeat": 528.7940839998555
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 14,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.638007,
+      "latency_ms": {
+        "postgres_buffers_cold": 516.2856259994442,
+        "warm_repeat": 532.0496670001376
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 15,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.584416,
+      "latency_ms": {
+        "postgres_buffers_cold": 539.8361249999653,
+        "warm_repeat": 510.0425830005406
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 16,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.600481,
+      "latency_ms": {
+        "postgres_buffers_cold": 502.7138340001329,
+        "warm_repeat": 517.9471249994094
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 17,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.704316,
+      "latency_ms": {
+        "postgres_buffers_cold": 541.5602089997265,
+        "warm_repeat": 567.4597920005908
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 18,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.628616,
+      "latency_ms": {
+        "postgres_buffers_cold": 550.6340420006381,
+        "warm_repeat": 478.6864579991743
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    },
+    {
+      "case": 19,
+      "notes": 10000,
+      "postgres_restarted_before_case": true,
+      "postgres_age_seconds": 2.530758,
+      "latency_ms": {
+        "postgres_buffers_cold": 513.6535829997229,
+        "warm_repeat": 482.7164170001197
+      },
+      "recall_at_5": 1,
+      "limits": "Cold PostgreSQL shared buffers after isolated restart; host OS filesystem cache deliberately retained. SQL retrieval only: source preservation/scan/PDF acceptance is measured by the preceding fixture, not this read-only repeat."
+    }
+  ],
+  "summary": {
+    "postgres_buffers_cold": {
+      "p50_ms": 527.2985209999206,
+      "p95_ms": 594.8722080001971
+    },
+    "warm_repeat": {
+      "p50_ms": 513.994853999975,
+      "p95_ms": 561.242458000379
+    }
+  },
+  "scope": "20 fresh isolated PostgreSQL restarts, identical 10k corpus and warm repeats; production/host OS cache untouched",
+  "limits": "Measured before PDF notification lock fix; library.search SQL is unchanged. This is cold PostgreSQL shared buffers, not cold OS caches or personal-corpus performance."
+}

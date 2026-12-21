@@ -1,0 +1,31 @@
+{
+  "candidate": "sha256:3e099e0a5b4ab2eb7c8e20d64be06d34ab626f4f36a2ec450f01e1d4bb1b7745",
+  "cases": [
+    {
+      "initial_running": false,
+      "injected_failure": true,
+      "preflight": "passed",
+      "worker_state_preserved": true,
+      "config_credentials_and_rollback": "passed",
+      "root_env_unchanged": true
+    },
+    {
+      "initial_running": true,
+      "injected_failure": true,
+      "preflight": "passed",
+      "worker_state_preserved": true,
+      "config_credentials_and_rollback": "passed",
+      "root_env_unchanged": true
+    },
+    {
+      "initial_running": true,
+      "injected_failure": false,
+      "preflight": "passed",
+      "worker_state_preserved": true,
+      "config_credentials_and_rollback": "passed",
+      "root_env_unchanged": true
+    }
+  ],
+  "live_mounts": false,
+  "providers": false
+}

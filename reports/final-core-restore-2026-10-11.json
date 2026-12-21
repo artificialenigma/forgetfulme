@@ -1,0 +1,16 @@
+{
+  "backup": "upgrade-2026-10-11-102226",
+  "app_image": "sha256:be53a8bcc9d1d59c796cd1dae065a6b102066fa14260c6b6a8653b9d0b6ad924",
+  "restored_files": 12132,
+  "forward_migrations": 2,
+  "original_rows_settings_preserved": true,
+  "original_provider_keys": 0,
+  "original_key_decryption": "not_applicable_no_saved_key",
+  "nonempty_credential_correct_wrong_key": "passed",
+  "nonempty_identity_preferences_connections_questions_citations_pdf_jobs_pages_notifications_roundtrip": "passed",
+  "restored_authenticated_pages": 6,
+  "network": "disposable internal",
+  "published_ports": false,
+  "providers": false,
+  "limits": "Fresh DB/vault/environment core set; companion/proxy/content scope belongs to the separately tested quiesced set. Forward migration/runtime validation does not certify arbitrary older-code/new-schema recovery."
+}

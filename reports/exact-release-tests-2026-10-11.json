@@ -1,0 +1,15 @@
+{
+  "result": "passed",
+  "app_image": "sha256:be53a8bcc9d1d59c796cd1dae065a6b102066fa14260c6b6a8653b9d0b6ad924",
+  "app_fingerprint": "7cb22ede1d558bd0394e97181547fb4b6bca48cba430838fc26511a4a14ce309",
+  "fixture_scripts": 23,
+  "mode": "retained exact local image; no rebuild",
+  "command": "python3 scripts/run_isolated_tests.py --image sha256:be53a8bcc9d1d59c796cd1dae065a6b102066fa14260c6b6a8653b9d0b6ad924",
+  "log": "/tmp/forgetfulme-exact-release-replay.log",
+  "migrations_repeated": true,
+  "source_and_fixture_guards": "passed",
+  "real_scanner_sigkill_with_concurrent_pdf_notification_recovery": "passed",
+  "resources": "disposable private network and volumes; no production mounts or host ports",
+  "cleanup": "completed",
+  "limits": "The separate concurrency, model-profile, crawler and restore reports define their own acceptance scopes. This suite does not certify external advisories, native browser behavior or off-host recovery."
+}

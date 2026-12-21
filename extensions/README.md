@@ -12,7 +12,7 @@ Only HTTP(S) URLs, titles, and visit timestamps are collected. No page bodies, c
 
 The token and queue are stored in extension-local storage, not Chrome Sync. Failed pushes keep the queue; repeated visits with the same Chrome visit ID are deduplicated by the server. The queue holds at most 10,000 records; overflow is reported, and new events cannot be saved until space is freed. Imports stop with an error on pathological density rather than silently truncating. Clearing the queue also cancels an import. Changing server or token clears pending data and cancels imports. Pausing stops collection/import, but already queued records may still be sent. Revoking the token in Devices stops ingestion immediately. Back up the central database, and treat device tokens as secrets.
 
-Remote servers require HTTPS; HTTP is accepted only for localhost/loopback. The current stack listens on the local machine, so another device needs the planned server deployment. This version provides collection and a latest-200 history view; page scraping, full search, and automatic Obsidian note export are separate work.
+Remote servers require HTTPS; HTTP is accepted only for localhost/loopback. The current stack listens on the local machine, so another device needs the planned server deployment. Collection, paginated/searchable history, the day timeline and notes, public-page scraping and Obsidian history/capture exports are implemented. Library section search covers captured/imported notes and selected PDFs. Public fetching cannot recreate historical authenticated page contents.
 
 ## Safari source and packaging
 
@@ -30,9 +30,10 @@ Build and run the generated project in Xcode, enable the extension in Safari Set
 
 ```sh
 node scripts/addon_test.cjs
-python3 scripts/history_smoke_test.py
+node scripts/addon_device_test.cjs
+python3 scripts/run_isolated_tests.py --tests device_readiness_test.py
 ```
 
-The second command needs the running Docker stack and local `.env`; it creates a synthetic device and visit, checks ingestion/deduplication/validation/revocation, and deletes its fixtures. Browser installation and live browser event capture still need a manual test after loading the extension.
+The Node commands verify Chrome queue/import and Safari source privacy, background reload, offline/partial acknowledgement and re-pair behavior using synthetic browser APIs. The Python command tests actual pairing/ingestion/idempotence/validation/revocation HTTP routes in the disconnected harness, without production `.env` or real history. Browser installation and native event capture still need manual acceptance on selected browser/platform versions. The older history_smoke_test.py is a live-stack fixture and is not the default readiness check.
 
 References: [Chrome history API](https://developer.chrome.com/docs/extensions/reference/api/history), [Safari extension compatibility](https://developer.apple.com/documentation/safariservices/assessing-your-safari-web-extension-s-browser-compatibility).

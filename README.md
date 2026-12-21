@@ -1,8 +1,8 @@
 # Forgetful Me
 
-A self-hosted browsing archive that will collect history from Chrome and Safari and export it to Obsidian.
+A self-hosted browsing archive and searchable Obsidian vault, with device history ingestion, captured pages, imported notes and selected PDFs.
 
-The initial Docker foundation includes Caddy, PostgreSQL, a Python/FastAPI webapp, a background worker, a scheduler, and scheduled backups. The dashboard shows service summary cards, database connectivity, service heartbeats, and the latest eight maintenance jobs, with timestamps in Maldives time and a responsive layout. Use Refresh to fetch current data. Browser ingestion, Safari/CSV/JSON import, paginated history, automatic visit indexes and public-page Markdown capture are implemented. Full-text history search remains planned.
+The initial Docker foundation includes Caddy, PostgreSQL, a Python/FastAPI webapp, a background worker, a scheduler, and scheduled backups. The dashboard shows service summary cards, database connectivity, service heartbeats, and the latest eight maintenance jobs, with timestamps in Maldives time and a responsive layout. Use Refresh to fetch current data. Browser ingestion, Safari/CSV/JSON import, paginated history, automatic visit indexes and public-page Markdown capture are implemented. History search, a per-day timeline and manual day notes are implemented (see **History search, day view and notes**).
 
 ## Run locally
 
@@ -31,7 +31,7 @@ docker compose down
 
 Open the dashboard's **Obsidian vault** link, or visit [the vault workspace](http://localhost:8080/vault). Obsidian runs in a LinuxServer container and streams its desktop through `/obsidian/`, embedded in the app. The app login protects the desktop HTTP routes and WebSocket upgrades; the Obsidian container publishes no host ports. Localhost works for local testing; remote access requires HTTPS because the desktop uses browser secure-context features. This is a containerized desktop, not an official Obsidian web edition. See [LinuxServer's image documentation](https://docs.linuxserver.io/images/docker-obsidian/).
 
-The new **Forgetful Me** vault lives at `/vault` in the `obsidian_vault` named volume. It includes a welcome note and is registered for opening on first start. Settings persist in `obsidian_config`. Your existing macOS vault is not mounted, copied, or changed. Obsidian and the worker share the new vault; the webapp mounts it read-only. Automatic browsing-history exports remain future work.
+The new **Forgetful Me** vault lives at `/vault` in the `obsidian_vault` named volume. It includes a welcome note and is registered for opening on first start. Settings persist in `obsidian_config`. Your existing macOS vault is not mounted, copied, or changed. Obsidian and the worker share the new vault; the webapp mounts it for authorized import and note-management operations. Browsing-history exports are implemented and follow the history-export ingestion control.
 
 Both the vault and Obsidian settings are included in scheduled backups as `vault.tar.gz` and `obsidian-config.tar.gz`. They must be restored along with the database/content archives when moving servers. For consistent recovery, stop Obsidian and other writers before restoring, then extract each archive into its corresponding empty volume and retain UID/GID 10001 ownership. Live backups are sequential rather than atomic; stop writers before a final migration backup. `docker compose down -v` deletes the vault and settings as well as database/content volumes.
 
@@ -39,25 +39,25 @@ The streamed desktop is shared by this single-user stack. Do not treat it as a s
 
 ## Storage and background jobs
 
-PostgreSQL persists in `postgres_data`; captured-content storage is reserved in `content_data`. Caddy certificates and configuration have their own volumes. A one-shot migration service initializes the schema before application services start. The scheduler enqueues a maintenance job every minute; the worker processes it transactionally and removes completed jobs older than seven days. Both publish heartbeats. This is a functioning queue foundation, not a page-extraction or export implementation.
+PostgreSQL persists in `postgres_data`; captured-content storage is reserved in `content_data`. Caddy certificates and configuration have their own volumes. A one-shot migration service initializes the schema before application services start. The scheduler enqueues a maintenance job every minute; the worker processes it transactionally and removes completed jobs older than seven days. Both publish heartbeats. Independent capture, wiki and local library workers handle extraction/exports, optional AI and indexing/PDF queues.
 
-The database-backed queue does not need Redis. Additional job types and schema migrations will be introduced with browser collection and exports. Python dependencies are pinned in `requirements.lock`, with direct dependency ranges in `requirements.txt`. Container tags track supported major versions rather than immutable digests.
+The database-backed queue does not need Redis. Additive migrations preserve browser/device, capture, citation, index and PDF job state. Python dependencies are pinned in `requirements.lock`, with direct dependency ranges in `requirements.txt`. App base and retained companion releases are pinned; see the checklist for exact accepted image IDs and remaining crawler build reproducibility.
 
 ## Backups and restore
 
-The backup service creates a PostgreSQL custom-format dump and compressed content, vault, and Obsidian settings archives at startup and every 24 hours. Completed backups are written to `./backups/<UTC timestamp>/`; partial backups are not published. The default retention is 14 days. Failures retry after 60 seconds. Dump readability is checked during backup, and the smoke test performs an actual restore into a disposable database.
+The backup service creates a PostgreSQL custom-format dump and compressed content, vault, and Obsidian settings archives at startup and every 24 hours. Completed backups are written to `./backups/<UTC timestamp>/`; partial backups are not published. Retention only applies to these scheduled `YYYYMMDDTHHMMSSZ` folders: ones older than `BACKUP_RETENTION_DAYS` (default 14) are deleted, but the newest `BACKUP_KEEP_MIN` (default 7) are always kept, so restarting after a long outage cannot wipe them all. Manual folders and files in `backups/` (upgrade baselines, recovery sets, keys) are never deleted automatically; remove them yourself when no longer needed. Before 2026-12-21 the cleanup deleted every folder older than 14 days, including manual ones. Failures retry after 60 seconds. Dump readability is checked during backup, and the smoke test performs an actual restore into a disposable database.
 
-Copy backups to a separate device or storage service: backups on the same server do not protect against losing that server. Database and file captures are sequential; once content writes are implemented, coordinated snapshots will be needed for strict cross-storage consistency.
+Copy backups to a separate device or storage service: backups on the same server do not protect against losing that server. Database and file captures are sequential; use the scoped quiesced recovery snapshot for a final migration set; it includes environment/crawler/proxy/archive state beyond the scheduled job.
 
 For a database recovery, stop writers and choose a verified backup directory:
 
 ```sh
-docker compose stop obsidian web worker scheduler
+docker compose stop proxy obsidian web worker wiki-worker library-worker scheduler backup
 # Replace TIMESTAMP with the chosen directory. This replaces database contents.
 docker compose exec backup pg_restore --exit-on-error --clean --if-exists --no-owner --dbname=forgetfulme /backups/TIMESTAMP/database.dump
 # Restore captured files into the volume through the worker image.
 docker compose run --rm --no-deps --user root -v ./backups:/restore:ro worker sh -c 'tar -xzf /restore/TIMESTAMP/content.tar.gz -C /data/content && chown -R app:app /data/content'
-docker compose start obsidian web worker scheduler
+docker compose start obsidian web worker wiki-worker library-worker scheduler backup proxy
 ```
 
 Restore into empty content storage for an exact recovery; extracting an archive alone does not remove newer files. Keep a pre-recovery backup. Migration to another machine requires the database and content backups plus `.env`, not just the Git checkout.
@@ -73,7 +73,7 @@ HTTPS_PORT=443
 SITE_ADDRESS=history.example.com
 ```
 
-Point the domain at the server and permit inbound TCP 80/443. Caddy obtains HTTPS certificates for the configured domain. Use strong private credentials; authentication is intended for this single-user foundation and must be used over HTTPS outside localhost. Device-specific API credentials will be added before extensions connect. No CORS policy for extensions is configured yet.
+Point the domain at the server and permit inbound TCP 80/443. Caddy obtains HTTPS certificates for the configured domain. Use strong private credentials; authentication is intended for this single-user foundation and must be used over HTTPS outside localhost. Device pairing, per-device tokens, batched idempotent ingestion and revocation are implemented; source/API tests pass. Native browser installation and the real server HTTPS/auth/device workflow still require acceptance.
 
 Changing `POSTGRES_PASSWORD` in `.env` does not change the password in an existing PostgreSQL volume; rotate it in the database as well. Do not expose the database directly.
 
@@ -122,7 +122,7 @@ Only Compose configuration was validated here. Image build, GPU inference, parsi
 
 ### Browser add-ons
 
-Chrome collection and a Safari source package are now available. See [installation and privacy instructions](extensions/README.md). Sign in, create a token in **Browser devices**, load `extensions/chrome` as an unpacked extension, and configure it. New visits appear in **Browsing history**. Chrome optionally imports the last 30 days; Safari captures new tab loads and requires Xcode packaging. Safari packaging is currently blocked by the unaccepted local Xcode license. Automatic Obsidian export remains planned.
+Chrome collection and a Safari source package are now available. See [installation and privacy instructions](extensions/README.md). Sign in, create a token in **Browser devices**, load `extensions/chrome` as an unpacked extension, and configure it. New visits appear in **Browsing history**. Chrome optionally imports the last 30 days; Safari captures new tab loads and requires Xcode packaging. Safari packaging is currently blocked by the unaccepted local Xcode license. Visit indexes, captured pages and wiki source records are delivered to the shared vault automatically.
 
 ### Import browsing data files
 
@@ -136,13 +136,29 @@ Safari exports can contain entries that the archive cannot accept, such as non-H
 
 Browsing history now uses a responsive page with 50 entries per page, previous/next navigation, bounded titles and URLs, and Maldives timestamps (UTC+05:00). This replaces the earlier latest-200-only view. Hover over shortened text for the full value.
 
+### History search, day view and notes
+
+**Browsing history** (`/history`) has a search box and an optional From/To date range. Every word you type must appear in the page title or address (for example `invoice github.com`); `%` and `_` are matched literally. Matching manual notes are listed above the visits. Click any date to open that day. Trigram indexes (`pg_trgm`) keep substring search fast on large archives.
+
+**Day view** (`/day`) shows one day as an hourly timeline in Maldives time: browser visits, with back-to-back reloads of the same page merged into one entry (×n), and your notes. Use Previous/Next/Today or pick a date, filter the day by site, title or note text, and see that day's most-visited sites. Up to 3,000 visits are shown per day.
+
+**Manual notes** record things that happened off-screen, such as calls, meetings or ideas. Add one from the day view (text plus time; future times are refused) or delete it there. Scripts and Apple Shortcuts can add notes with an existing browser-device token:
+
+```sh
+curl -X POST http://localhost:8080/api/notes \
+  -H "Authorization: Bearer DEVICE_TOKEN" -H "Content-Type: application/json" \
+  -d '{"body":"Called the bank about the card","noted_at":"2026-12-21T14:30:00+05:00"}'
+```
+
+`noted_at` is optional (default: now) and needs a timezone. Notes are stored in the `day_notes` table, are included in database backups, and are not sent to AI or exported to Obsidian yet. Revoking a device token also stops it adding notes. `scripts/timeline_test.py` covers search, the day view, notes, CSRF and escaping in the isolated harness.
+
 ### Automatic Obsidian delivery
 
 The worker now exports existing and newly collected/imported history to `Forgetful Me/Browsing History/YYYY/MM` in the shared vault. Each managed Markdown file groups a day’s visits in chunks of at most 1,000 and includes links, titles, times and sources. The worker processes bounded batches every ten seconds; a large backlog takes time. Refresh Browsing history to see exported/pending counts, then open the Obsidian vault from the app. Managed notes may be rebuilt on new data/retry; keep annotations in separate notes. Exported content is visit metadata, not scraped page bodies. Database and vault backups already cover this data.
 
 ### Page content capture
 
-The worker now queues every distinct imported/collected URL (fragments removed) and captures readable public HTML or plain text into `Forgetful Me/Pages/<URL hash>.md`. Existing history is queued at migration. Source URL and fetch timestamp appear in each note. The earlier Browsing History files remain visit indexes; page content is stored separately. Open **Page scraping status** from Browsing history to see counts, blocked/failed reasons and retry failed pages.
+The worker queues every distinct imported/collected URL (fragments removed), captures readable public HTML or plain text, and publishes the capture under `Forgetful Me/Captured pages/<readable title> — <source hash>.md` with a linked source record in `Forgetful Me/wiki/sources/` (initial staging uses `Forgetful Me/Pages/`). Existing history is queued at migration. Source URL and fetch timestamp appear in each note. The earlier Browsing History files remain visit indexes; page content is stored separately. Open **Page scraping status** from Browsing history to see counts, blocked/failed reasons and retry failed pages.
 
 The worker attempts one page per ten-second cycle, follows up to five redirects, checks robots rules, pins connections to validated public IPs with TLS hostname verification, limits fetched pages to 5 MiB and does not use browser cookies. Local/private addresses and nonstandard ports are excluded. Temporary failures retry up to three attempts. Login-only, JavaScript-only, robots-blocked, unavailable or non-HTML/text pages are reported rather than marked captured. PDFs are not sent to MinerU yet. Notes capture the current server-visible page; they cannot reconstruct its contents at the historical visit time. Images and browser session data are not captured. Changed recaptures create a new immutable capture file; unchanged extracted content reuses its existing revision. Keep annotations separately. The content request necessarily sends the URL, including its query, to the target website. The worker has an explicit egress network; other backend services remain on the internal network.
 
@@ -150,11 +166,11 @@ Extraction uses pinned [Trafilatura](https://trafilatura.readthedocs.io/en/lates
 
 ### Crawl4AI integration
 
-The running worker reuses the existing Docker container named `crawl4ai` (tested version 0.8.6). It connects over the dedicated `forgetfulme_crawl4ai` network; set `CRAWL4AI_URL=http://crawl4ai:11235` in private `.env`. If that container is recreated, attach it again with `docker network connect forgetfulme_crawl4ai crawl4ai`. Do not connect it to the database network.
+The running worker reuses the standalone Docker container named `crawl4ai` (reviewed Crawl4AI 0.9.4 server build). It connects over the dedicated `forgetfulme_crawl4ai` network; set `CRAWL4AI_URL=http://crawl4ai:11235` in private `.env`. If that container is recreated, attach it again with `docker network connect forgetfulme_crawl4ai crawl4ai`. Do not connect it to the database network.
 
 Our guarded fetcher downloads the public page and checks redirects/robots. It sends sanitized `raw:` HTML to Crawl4AI’s `/crawl` API with JavaScript disabled; Crawl4AI returns Markdown for the same managed Pages notes. This mode provides extraction, not browser-driven JavaScript rendering or cookie/session replay. Active resources are stripped before transfer. Service errors fall back to Trafilatura so the backlog continues. Notes and Page scraping status show which extractor succeeded. Optional `CRAWL4AI_API_TOKEN` is forwarded as Bearer authentication for an endpoint that requires it. No LLM/cloud API is used.
 
-For a later server deployment, `compose.crawl4ai.yaml` provides an alternative dedicated service (configuration validated; not started on this machine): set `CRAWL4AI_URL=http://crawl4ai-service:11235`, then run `docker compose -f compose.yaml -f compose.crawl4ai.yaml --profile crawl4ai up -d --build --wait`. It has no host port and only the internal extraction network, because offline raw-HTML extraction needs no internet egress. This template pins the locally verified 0.8.6 API; review [Crawl4AI’s migration/self-hosting documentation](https://docs.crawl4ai.com/core/self-hosting/) before updating to 0.9.x, which changes authentication defaults. Run `docker compose exec -T worker python - < scripts/crawl4ai_test.py` to verify service integration and fallback.
+For a later server deployment, `compose.crawl4ai.yaml` provides an alternative dedicated service (configuration validated; not started on this machine): set `CRAWL4AI_URL=http://crawl4ai-service:11235`, then run `docker compose -f compose.yaml -f compose.crawl4ai.yaml --profile crawl4ai up -d --build --wait`. It has no host port and only the internal extraction network, because offline raw-HTML extraction needs no internet egress. The maintained template uses the reviewed0.9.4 server build and requires its service token. Current lifecycle owner remains standalonecrawl4ai; do not start the alternative in parallel. The corrected new-base candidate has functional proof but still awaits security/build acceptance. See the checklist and [self-hosting documentation](https://docs.crawl4ai.com/core/self-hosting/). Run `docker compose exec -T worker python - < scripts/crawl4ai_test.py` to verify service integration and fallback.
 
 ### Shared interface
 
@@ -208,7 +224,7 @@ Ollama discovery uses [`GET /api/tags`](https://docs.ollama.com/api/tags); OpenA
 
 ## Unified local knowledge library
 
-Open **Library** (`/library`) to search imported Obsidian notes and generated captures without AI. The library worker maintains an incremental local PostgreSQL section index. Local indexing has an independent ingestion control; when unset it inherits automation. AI pause does not pause permitted local indexing. **Scan for changed notes** queues an incremental scan; **Rebuild every local note** reparses unchanged files too. Hidden directories, symlinks, files over 5 MiB, empty notes, failed/authentication captures and legacy duplicate capture paths are excluded from retrieval. PDFs are catalogued and signature-checked. Select PDFs in Library for bounded local extraction and searchable page citations; encrypted/corrupt/scanned files have explicit outcomes. OCR is disabled. Originals remain intact.
+Open **Library** (`/library`) to search imported Obsidian notes and generated captures without AI. The library worker maintains an incremental local PostgreSQL section index. Local indexing has an independent ingestion control; when unset it defaults to enabled independently of automation. AI pause does not pause permitted local indexing. **Scan for changed notes** queues an incremental scan; **Rebuild every local note** reparses unchanged files too. Hidden directories, symlinks, files over 5 MiB, empty notes, failed/authentication captures and legacy duplicate capture paths are excluded from retrieval. PDFs are catalogued and signature-checked. Select PDFs in Library for bounded local extraction and searchable page citations; encrypted/corrupt/scanned files have explicit outcomes. OCR is disabled. Originals remain intact.
 
 Search supports Unicode words and aliases, folds Latin accents/case (café/cafe match), preserves Dhivehi combining marks, and returns sections with line ranges. Filter by origin, type, tag, project or review state. The note viewer displays provenance, source references, existing links and escaped source content with line anchors. Project, review and exclusion preferences are stored separately from source notes. Review preferences also protect source summaries from subsequent AI generation. AI summaries sample sections across a document instead of only its beginning.
 
@@ -243,14 +259,12 @@ IDs preserve app preferences, question resolutions and connections across
 journaled filename repairs. On the Linux Docker runtime, repairs use atomic
 no-overwrite rename and recover pending journals after a restart. Unsupported
 filesystems/platforms fail safely. Source notes are never rewritten to repair
-embedded links; broader link/connection export recovery remains on the checklist.
+embedded links; validated relationship/export recovery is recorded in the recovery acceptance report.
 
 New captures are immutable. Changed content invalidates a summary; reviewed
 summaries stay intact with a pending update. Generated-note publication validates
 ownership, stored generated-content signatures and expected destination hashes;
-detected conflicts retain a separate pending draft. Existing managed-file
-updates still use optimistic compare/replace: strict protection against arbitrary
-external-editor races and conflict-resolution tools remain FM-02 work.
+detected conflicts retain a separate pending draft. Publication conflict and journal recovery cases have passed their recorded FM-02 acceptance. External editors do not participate in database transactions; see [recovery acceptance](reports/recovery-acceptance-2026-10-07.md) for the tested boundaries and limits.
 
 Run the repeatable fixture suite from this repository:
 
@@ -270,9 +284,9 @@ production defaults. App database host/name/user/port can be injected using
 `PGHOST`, `PGDATABASE`, `PGUSER`, `PGPORT`; existing production defaults stay intact.
 
 Retain the exact passing candidate image for an authorized deployment, apply
-additive migrations, recreate the four app services, and compare their app hashes
+additive migrations, recreate the five app roles, and compare their app hashes
 and health with the tested source. Use read-only production checks afterward.
-The fixture harness is not a backup restore rehearsal; that FM-09 step is pending.
+The fixture harness does not replace recovery tests. Separate DB/vault and matched-set restoration drills have passed; coordinated cross-version desktop/app recovery remains open in FM-09.
 
 ### Upgrade verification and recovery
 
@@ -288,25 +302,12 @@ Open **Index jobs and recovery** (`/library/jobs`) from Vault health for paginat
 
 Library Origin now includes **generated** for app navigation and legacy browsing-history display, with explicit imported ZIP provenance taking precedence. Counts separate those files from imported notes. Display labels do not change AI evidence scope, source lineage or exclusions.
 
+## Upgrade status and continuation
 
-2026-10-07 latest checkpoint: FM-01–06 and FM-08 complete; FM-07/09 remain partial. Ten populated responsive UI screens passed scoped checks. Unused pip removed from runtime; 19 tests passed and exact candidate b1258a3cddfe deployed/verified. Companion scans have high/critical findings; archive desktop image is absent locally and its OS audit is unavailable. Resume UPGRADE_CHECKLIST.md and reports/container-audit-review-2026-10-07.md before companion recreation. AI remains paused; model answer/abstention evaluation and actual desktop rollback remain outstanding.
+Committed baseline is `20e42cc`; the current delivery is uncommitted. The new exact app candidate is deployed after23 passing isolated scripts; final checks preserve1,201 originals and all controls. The accepted crawler is running healthy with managed restart. UP-01/02/05 are complete within declared acceptance, and UP-06 meets measured targets. Structured outcomes/retry, search vectors and independent race-safe PDF scheduling are delivered. Local encrypted/full forward and companion copied-state restores pass bounded checks; off-host/interactive recovery, crawler security/reproducibility, broader corpus quality and native server/device acceptance remain. AI stays paused; the final conditional profile passes40 held-out synthetic answer/abstention cases after earlier failed profiles. General corpus quality is not certified.
 
+Use [UPGRADE_PLAN.md](UPGRADE_PLAN.md) for the rewritten remaining plan, [UPGRADE_CHECKLIST.md](UPGRADE_CHECKLIST.md) for the current checkpoint, and [AI_AGENT_HANDOFF.md](AI_AGENT_HANDOFF.md) to continue. Dated previous attempts are retained in [WORKLOG.md](WORKLOG.md). Recheck runtime before operational work.
 
-2026-10-07 companion follow-up: patched Caddy proxy deployed after isolated real-config/auth/routing checks; no high findings in its final scan (three other entries remain). Backup service healthy after restart and fresh scheduled backup. Exact pinned PostgreSQL restore verified latest saved DB/vault; PostgreSQL tag unchanged. Archive candidate passed empty-state startup/restart only and remains undeployed with high/critical findings. Resume remaining database/desktop/crawler advisory and saved-state rollback work in UPGRADE_CHECKLIST.md; evidence in reports/companion-update-2026-10-07.md.
+The server overlay is prepared but undeployed. Validate it offline with `python3 scripts/server_readiness.py --report reports/server-readiness-2026-10-10.json`; choose a real hostname/platform and complete recovery/TLS/auth checks before using `compose.server.yaml`. It publishes only the gateway on80/443 and keeps Archive Desk on its separate local integration.
 
-
-2026-10-07 database/desktop follow-up: tested PostgreSQL17.11 zlib correction deployed to database/backup (exact image 5fab158ded33); source/settings verification passed. Matched same-image Obsidian HTTP/process startup/restart and original source preservation passed on copied volumes. Obsidian candidate downloads timed out; current desktop and optional Crawl4AI digests pinned. Remaining: crawler/desktop/archive patches, cross-version/interactive rollback and paused model evaluation. Resume reports/database-desktop-checkpoint-2026-10-07.md and UPGRADE_CHECKLIST.md.
-
-
-2026-10-07 crawler delivery: available Debian updates, PyJWT/urllib3 fixes and Requests-compatible chardet deployed after real extraction/restart and JWT-enabled API tests. Upstream overlapping jwt/PyJWT namespace repaired with a maintained auth adapter. Exact image e12f6af5ffe9; original launch configuration preserved and old crawler retained stopped for rollback. Notes/settings verification passed; scanner rules 995→771, critical 35→25. Next: Crawl4AI 0.9.0/anyio/nltk candidate tests, desktop cross-version recovery and archive compatibility. Read reports/crawler-delivery-2026-10-07.md and UPGRADE_CHECKLIST.md.
-
-
-## Latest checkpoint — 2026-10-07 23:35 Maldives
-
-Matching Crawl4AI 0.9.4 server/library and compatible app client are deployed. Twenty isolated scripts and the actual API/auth/config/restart matrix passed; all five app services are healthy. Original 1,201 sources and ingestion settings are preserved; AI remains paused. Direct crawler API access now requires a bearer token; the app receives its private token from ignored `.env`. Final crawler scan still contains 25 critical rules (768 total), requiring further artifact/runtime triage. FM-07/09 remain partial. Resume `UPGRADE_CHECKLIST.md` and `reports/modern-crawler-delivery-2026-10-07.md` for minimal-base/advisory work, desktop cross-version recovery and archive image/state compatibility. Earlier dated entries are historical.
-
-
-Latest continuation (2026-10-07 23:48 Maldives): read-only crawler triage recorded 22 critical rules in historical metadata and three in installed OS components; no exploitability clearance. Experimental Python 3.12 supervisor candidate e208621bb2ac passed the full extraction/restart/auth matrix and removes Python 3.11. It is not deployed. Automatic approval review blocked external Docker Scout metadata transmission; next prerequisite is explicit scan approval, then bundled Node/fork review and maintained-build integration. See reports/crawler-runtime-triage-2026-10-07.md and WORKLOG.md. Production and AI pause remain unchanged.
-
-
-Latest continuation (2026-10-08 10:15 Maldives): official 0.9.4 image extraction/restart passed but no-expiration JWT acceptance failed. Maintained crawler build now uses the pinned new official base plus existing auth/dependency fixes and Supervisor 4.3.0 on Python 3.12.14; duplicate Python 3.11 removed. Exact candidate 3e099e0a5b4a passed the full modern API/extraction/restart matrix, but remains undeployed awaiting explicit Docker Scout metadata transmission approval and fresh scan. Remaining FFmpeg/TIFF, browser Node/fork advisory review and desktop/archive recovery stay open. Production and AI pause are unchanged. Resume reports/new-base-crawler-continuation-2026-10-08.md.
+`scripts/recovery_snapshot.py` quiesces the scoped running writers and saves the protected matched recovery set, then restores their running states. `scripts/full_restore_drill.py` accepts that set and checks its manifest plus saved-key environment offline (zero original saved provider keys in the current set). `scripts/seal_recovery.py` prepares an authenticated AES-GCM bundle with a separate owner-only local key and verifies all file hashes/wrong-key rejection. Copy the bundle and escrow the key separately after choosing an off-host destination; keeping both on this computer is not disaster recovery. The recovered Archive rollback image contains private filesystem state and must stay local.
