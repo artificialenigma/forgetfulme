@@ -1,0 +1,229 @@
+{
+  "measured_at": "2026-12-22T06:05:34+00:00",
+  "commit": "3edd6c9",
+  "method": {
+    "max_runs": 20,
+    "page_budget_seconds": 3,
+    "single_load_over_ms": 10000,
+    "clients": 4,
+    "transport": "localhost through the proxy, new connection per request",
+    "background_workers": "left running",
+    "regression_rule": "p95 over 1.5x and more than 50 ms slower"
+  },
+  "environment": {
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "dataset": {
+    "visits": 11432,
+    "notes": 0,
+    "captures": 10030,
+    "documents": 24839,
+    "sections": 176976,
+    "database_bytes": 1466439347
+  },
+  "pages": {
+    "health": {
+      "first_ms": 6.0,
+      "p50_ms": 4.1,
+      "p95_ms": 4.4,
+      "max_ms": 4.5,
+      "samples": 20,
+      "bytes": 18
+    },
+    "overview": {
+      "first_ms": 17335.9,
+      "p50_ms": 17335.9,
+      "p95_ms": 17335.9,
+      "max_ms": 17335.9,
+      "samples": 1,
+      "bytes": 8510
+    },
+    "history_first_page": {
+      "first_ms": 16.0,
+      "p50_ms": 7.4,
+      "p95_ms": 9.3,
+      "max_ms": 9.5,
+      "samples": 20,
+      "bytes": 54388
+    },
+    "history_last_page": {
+      "first_ms": 12.1,
+      "p50_ms": 11.9,
+      "p95_ms": 13.2,
+      "max_ms": 13.6,
+      "samples": 20,
+      "bytes": 30495
+    },
+    "history_search_common": {
+      "first_ms": 17.9,
+      "p50_ms": 11.4,
+      "p95_ms": 13.8,
+      "max_ms": 14.2,
+      "samples": 20,
+      "bytes": 36441
+    },
+    "history_search_two_words": {
+      "first_ms": 13.3,
+      "p50_ms": 8.1,
+      "p95_ms": 8.4,
+      "max_ms": 8.9,
+      "samples": 20,
+      "bytes": 12116
+    },
+    "history_search_no_match": {
+      "first_ms": 10.7,
+      "p50_ms": 7.9,
+      "p95_ms": 11.4,
+      "max_ms": 11.6,
+      "samples": 20,
+      "bytes": 3831
+    },
+    "history_date_range": {
+      "first_ms": 10.0,
+      "p50_ms": 7.9,
+      "p95_ms": 8.4,
+      "max_ms": 9.0,
+      "samples": 20,
+      "bytes": 54472
+    },
+    "day_today": {
+      "first_ms": 6.2,
+      "p50_ms": 5.7,
+      "p95_ms": 6.0,
+      "max_ms": 6.1,
+      "samples": 20,
+      "bytes": 3921
+    },
+    "day_busiest": {
+      "first_ms": 12.1,
+      "p50_ms": 9.7,
+      "p95_ms": 11.1,
+      "max_ms": 11.2,
+      "samples": 20,
+      "bytes": 266024
+    },
+    "library_browse": {
+      "first_ms": 2193.1,
+      "p50_ms": 2092.5,
+      "p95_ms": 2163.2,
+      "max_ms": 2163.2,
+      "samples": 2,
+      "bytes": 50973
+    },
+    "library_search_common": {
+      "first_ms": 2884.4,
+      "p50_ms": 2601.9,
+      "p95_ms": 2661.1,
+      "max_ms": 2661.1,
+      "samples": 2,
+      "bytes": 57475
+    },
+    "library_search_two_words": {
+      "first_ms": 2777.7,
+      "p50_ms": 2682.8,
+      "p95_ms": 2697.3,
+      "max_ms": 2697.3,
+      "samples": 2,
+      "bytes": 57219
+    },
+    "library_search_no_match": {
+      "first_ms": 2451.2,
+      "p50_ms": 2789.6,
+      "p95_ms": 2927.5,
+      "max_ms": 2927.5,
+      "samples": 2,
+      "bytes": 26473
+    },
+    "vault_health": {
+      "first_ms": 19019.8,
+      "p50_ms": 19019.8,
+      "p95_ms": 19019.8,
+      "max_ms": 19019.8,
+      "samples": 1,
+      "bytes": 54476
+    },
+    "page_scraping": {
+      "first_ms": 11.6,
+      "p50_ms": 9.6,
+      "p95_ms": 10.1,
+      "max_ms": 10.5,
+      "samples": 20,
+      "bytes": 44304
+    }
+  },
+  "concurrent": {
+    "history_search_common": {
+      "p50_ms": 15.4,
+      "p95_ms": 18.3,
+      "max_ms": 21.2,
+      "samples": 80,
+      "requests_per_second": 256.3
+    },
+    "day_busiest": {
+      "p50_ms": 19.6,
+      "p95_ms": 26.4,
+      "max_ms": 31.6,
+      "samples": 80,
+      "requests_per_second": 190.2
+    },
+    "library_search_common": {
+      "p50_ms": 5683.1,
+      "p95_ms": 5836.3,
+      "max_ms": 5836.3,
+      "samples": 4,
+      "requests_per_second": 0.7
+    }
+  },
+  "captures": {
+    "states": {
+      "blocked": 4312,
+      "complete": 2280,
+      "pending": 2829,
+      "retry": 609
+    },
+    "saved_last_hour": 24
+  },
+  "resources": {
+    "forgetfulme-backup-1": {
+      "cpu": "0.00%",
+      "memory": "788KiB"
+    },
+    "forgetfulme-db-1": {
+      "cpu": "3.01%",
+      "memory": "154.9MiB"
+    },
+    "forgetfulme-library-worker-1": {
+      "cpu": "0.00%",
+      "memory": "537.5MiB"
+    },
+    "forgetfulme-obsidian-1": {
+      "cpu": "0.25%",
+      "memory": "955.4MiB"
+    },
+    "forgetfulme-proxy-1": {
+      "cpu": "0.01%",
+      "memory": "47.32MiB"
+    },
+    "forgetfulme-scheduler-1": {
+      "cpu": "0.00%",
+      "memory": "17.18MiB"
+    },
+    "forgetfulme-web-1": {
+      "cpu": "0.24%",
+      "memory": "1.519GiB"
+    },
+    "forgetfulme-wiki-worker-1": {
+      "cpu": "0.00%",
+      "memory": "43.53MiB"
+    },
+    "forgetfulme-worker-1": {
+      "cpu": "0.00%",
+      "memory": "155MiB"
+    },
+    "crawl4ai": {
+      "cpu": "0.39%",
+      "memory": "306.4MiB"
+    }
+  }
+}

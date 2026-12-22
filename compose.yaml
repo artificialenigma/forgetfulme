@@ -201,7 +201,7 @@ services:
       PGDATABASE: forgetfulme
       PGPASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/setup.py first}
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
     volumes:
       - ./scripts/backup.sh:/scripts/backup.sh:ro
       - ./backups:/backups
@@ -221,6 +221,26 @@ services:
       driver: json-file
       options: {max-size: 10m, max-file: '3'}
 
+  offsite:
+    <<: *app
+    command: [python, -m, app.offsite]
+    # Backups and .env are readable only by their owner; this grants reading, not writing.
+    user: root
+    cap_add: [DAC_READ_SEARCH]
+    volumes:
+      - ./backups:/backups:ro
+      - ./.env:/run/forgetfulme/settings.env:ro
+      - offsite_work:/work
+    networks: [backend, scraper_egress]
+    healthcheck:
+      test: [CMD, python, -m, app.health, offsite]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
 networks:
   crawl4ai:
     internal: true
@@ -237,3 +257,4 @@ volumes:
   caddy_config:
   obsidian_vault:
   obsidian_config:
+  offsite_work:

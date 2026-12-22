@@ -174,3 +174,5 @@ CREATE TABLE IF NOT EXISTS library_connection_exports (
 if __name__ == "__main__":
     with connect() as db:
         db.execute(SCHEMA)
+        from app.offsite import OFFSITE_SCHEMA
+        db.execute(OFFSITE_SCHEMA)

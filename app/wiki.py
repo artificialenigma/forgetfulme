@@ -219,8 +219,8 @@ def facet_path(kind,name):
 
 
 def rebuild_indexes(vault=Path('/vault')):
-    from app.publication import publish_note
-    def write(path,content):return publish_note(path,content,vault=vault)
+    from app.publication import publish_index
+    def write(path,content):return publish_index(path,content,vault=vault)
     with connect() as db:
         rows=db.execute("SELECT url_hash,url,fetched_at,wiki_data,ai_state,wiki_source_path FROM page_captures WHERE NOT excluded AND state='complete' AND wiki_indexed_at IS NOT NULL ORDER BY fetched_at DESC").fetchall()
     sites={}; library=[]

@@ -42,13 +42,18 @@ def render(state):
     crawler_labels={'available':'Available','not_configured':'Not configured','authentication_failed':'Authentication failed','unavailable':'Unavailable','stale':'Check is stale'}
     crawler_ok=crawler_state in ('available','not_configured')
     service_rows.append('<tr><th scope="row"><strong>Page extraction</strong><small>Crawl4AI dependency</small></th><td>'+badge(crawler_labels.get(crawler_state,'Unavailable'),'good' if crawler_ok else 'warn')+'</td><td>'+('Last checked '+timestamp(crawler['last_seen']) if crawler else 'Waiting for capture worker check')+'</td></tr>')
+    from app.offsite import status as offsite_status
+    copies=offsite_status()
+    offsite_ok=not copies['attention']
+    offsite_label='Needs attention' if not offsite_ok else 'On' if copies['config']['enabled'] else 'Not set up'
+    service_rows.append('<tr><th scope="row"><strong>Outside backup</strong><small>Encrypted copies away from this computer</small></th><td>'+badge(offsite_label,'warn' if not offsite_ok else 'good' if copies['config']['enabled'] else 'neutral')+'</td><td>'+('Last copy '+timestamp(copies['last']) if copies['last'] else 'No copy yet')+' · <a href="/settings/backup">Settings</a></td></tr>')
     recent_rows = []
     for job in state['recent_jobs']:
         complete = job['completed_at'] is not None
         recent_rows.append(f'<tr><td class="job-id">#{job["id"]}</td><th scope="row">Maintenance</th><td>{timestamp(job["created_at"])}</td><td>{badge("Completed" if complete else "Queued", "neutral" if complete else "warn")}</td></tr>')
     if not recent_rows:
         recent_rows.append('<tr><td colspan="4" class="empty">No jobs yet. The scheduler will add the first maintenance job shortly.</td></tr>')
-    all_healthy = healthy == len(roles) and crawler_ok
+    all_healthy = healthy == len(roles) and crawler_ok and offsite_ok
     body = Template((Path(__file__).parent / 'dashboard.html').read_text()).substitute(
         updated=timestamp(now), overview=badge('Core services connected' if all_healthy else 'Check capture/background services', 'good' if all_healthy else 'warn'),
         healthy=str(healthy + 2), service_count=str(len(roles) + 2), pending=f'{state["jobs"]["pending"]:,}', completed=f'{state["jobs"]["completed"]:,}',

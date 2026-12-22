@@ -1,6 +1,7 @@
 """Immutable generated-note publication with a durable filesystem journal.
 
-Existing files are never replaced. A new revision is written under a new name;
+Existing files are never replaced, except navigation pages (see publish_index),
+which hold only links the app can rebuild. For everything else a new revision is written under a new name;
 changes to the old destination become visible conflicts retaining both versions.
 """
 import hashlib
@@ -158,6 +159,77 @@ def publish_note(path,content,expected_hash=None,vault=Path('/vault'),context=No
             db.execute("UPDATE library_publications SET state='conflict',error='Source identity conflict; proposal retained' WHERE id=%s",(row['id'],))
             result['state']='conflict'
         return result
+
+
+INDEX_KINDS = {'index','website','home'}
+
+
+def replace_unchanged(path,content,expected):
+    """Atomically replace a file, only while it still holds the bytes that were checked."""
+    path=Path(path);fd=directory_fd(path.parent);temporary='.fm-publish-'+secrets.token_hex(16)
+    try:
+        output=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o644,dir_fd=fd)
+        with os.fdopen(output,'wb') as stream:
+            stream.write(content.encode());stream.flush();os.fsync(stream.fileno())
+        if read_note(path)!=expected:return False
+        os.replace(temporary,path.name,src_dir_fd=fd,dst_dir_fd=fd);os.fsync(fd)
+        return True
+    finally:
+        try:os.unlink(temporary,dir_fd=fd)
+        except FileNotFoundError:pass
+        os.close(fd)
+
+
+def publish_index(path,content,vault=Path('/vault')):
+    """Keep one current copy of a navigation page, updated at its own path.
+
+    Pages the user edited, reviewed or imported are left exactly as they are.
+    """
+    from app.library import safe_path,frontmatter
+    path=Path(path);relative=str(path.relative_to(vault));key=vault_key(vault)
+    content=signed_content(content);digest=hashlib.sha256(content.encode()).hexdigest()
+    if frontmatter(content)[0].get('type') not in INDEX_KINDS:raise ValueError('Navigation page required')
+    with connect() as db:
+        db.execute('SELECT pg_advisory_xact_lock(418248)')
+        target=safe_path(relative,vault);before=read_note(target)
+        if before!=content.encode():
+            if protected(db,relative,vault):return dict(path=relative,state='protected')
+            if before is None:immutable_write(target,content)
+            elif not replace_unchanged(target,content,before):return dict(path=relative,state='protected')
+        latest=db.execute("""SELECT destination_path,content_hash FROM library_publications
+            WHERE vault_key=%s AND logical_path=%s ORDER BY id DESC LIMIT 1""",(key,relative)).fetchone()
+        if latest!={'destination_path':relative,'content_hash':digest}:
+            # Only the current version is journalled; the file above is already complete.
+            db.execute("""DELETE FROM library_publications WHERE vault_key=%s AND logical_path=%s
+                AND (destination_path=%s OR content_hash=%s)""",(key,relative,relative,digest))
+            db.execute("""INSERT INTO library_publications(vault_key,logical_path,previous_path,destination_path,expected_hash,content_hash,content,metadata,state,completed_at,applied_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,'published',now(),now())""",
+                (key,relative,relative,relative,hashlib.sha256(before).hexdigest() if before is not None else '',digest,content,json.dumps({'type':frontmatter(content)[0]['type']})))
+        return dict(path=relative,state='published')
+
+
+def index_revisions(db,vault=Path('/vault')):
+    """Old navigation copies that are provably unedited, unused and superseded, plus a count of the rest."""
+    from app.library import frontmatter
+    pattern=re.compile(r'^(.*) — revision ([0-9a-f]{16})\.md$')
+    used={r['path'] for r in db.execute("""SELECT path FROM library_overrides UNION SELECT path FROM library_import_origins
+        UNION SELECT source FROM library_connections UNION SELECT target FROM library_connections
+        UNION SELECT c->>'path' FROM wiki_questions,jsonb_array_elements(coalesce(citations,'[]')) c
+        UNION SELECT note_path FROM page_captures UNION SELECT wiki_source_path FROM page_captures""").fetchall()}
+    old=[];kept=0;root=Path(vault)/'Forgetful Me'
+    candidates=[p for p in root.glob('Home — revision *.md')]+[p for p in (root/'wiki').rglob('* — revision *.md')]
+    for path in sorted(candidates):
+        match=pattern.match(path.name);relative=str(path.relative_to(vault))
+        data=None if not match or path.is_symlink() else read_note(path)
+        current=path.with_name(match[1]+'.md') if match else None
+        metadata=frontmatter(data.decode('utf-8',errors='replace'))[0] if data is not None else {}
+        # The file name records the content hash, so any later edit is detected here.
+        safe=(data is not None and hashlib.sha256(data).hexdigest()[:16]==match[2] and metadata.get('type') in INDEX_KINDS
+              and metadata.get('managed_by')=='forgetfulme' and metadata.get('reviewed') is False
+              and relative not in used and current.is_file() and not current.is_symlink())
+        if safe:old.append(relative)
+        else:kept+=1
+    return old,kept
 
 
 def recover_publications(vault=Path('/vault')):

@@ -26,7 +26,7 @@ def knowledge(request: Request):
     body += ''.join('<li>AI '+html.escape(row['ai_state'])+': '+f'{row["count"]:,}'+'</li>' for row in counts)+'</ul><p>AI drafts use bounded excerpts. Summaries are optional; AI processing can be paused in AI settings. Add <code>reviewed: true</code> to a generated note’s frontmatter to protect your edits. Existing captures are preserved.</p></section>'
     body += '<section class="panel content-panel"><p><a href="/library">Search the unified library</a> · <a href="/library/questions">Open research questions</a> · <a href="/library/health">Vault health</a></p><h2>Ask your sources</h2><p><a href="/settings/ai">Configure AI provider →</a></p><p>Local search works without AI. Asking AI sends up to six relevant sections to your configured provider. Choose browsing captures only, or explicitly include imported personal notes. Answers retain the exact cited excerpts and source revisions. Saved AI answers are never reused as evidence.</p>'
     from app import library
-    projects=sorted({r['effective_project'] for r in library.documents() if r['effective_project']})
+    projects=sorted({r['effective_project'] for r in library.catalog() if r['effective_project']})
     project=request.query_params.get('project','')[:100]
     document=request.query_params.get('document_id','')
     scope=request.query_params.get('scope','archive')

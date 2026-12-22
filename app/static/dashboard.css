@@ -50,3 +50,10 @@
 .day-top li:first-child{border-top:0}
 .day-top li a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){.day-grid{grid-template-columns:1fr}.day-side{order:-1}}
+/* Backup destination */
+.offsite-form h3{margin:24px 0 6px;font-size:15px}
+.offsite-form>label{display:block;margin-top:14px;font-weight:600}
+.offsite-form input[type=url]{width:100%;max-width:640px}
+.offsite-form select{max-width:100%}
+.offsite-form code,.content-panel p code{overflow-wrap:anywhere}
+.offsite-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}

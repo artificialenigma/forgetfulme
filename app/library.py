@@ -3,6 +3,8 @@ import hashlib
 import json
 import os
 import re
+import sys
+import threading
 import math
 import unicodedata
 import regex as unicode_re
@@ -392,6 +394,13 @@ def documents():
             coalesce(nullif(o.project,''),d.project) AS effective_project FROM library_documents d LEFT JOIN library_overrides o USING(path) WHERE d.present ORDER BY path''').fetchall()
 
 
+def catalog():
+    """documents() without note metadata, which is most of the data and unused by listings."""
+    with connect() as db:
+        return db.execute('SELECT d.path,d.document_id,d.content_hash,d.title,d.kind,d.tags,d.searchable,'+DISPLAY_ORIGIN_SQL+''' AS display_origin,coalesce(o.excluded,false) AS excluded,coalesce(o.reviewed,d.reviewed) AS effective_reviewed,
+            coalesce(nullif(o.project,''),d.project) AS effective_project FROM library_documents d LEFT JOIN library_overrides o USING(path) WHERE d.present ORDER BY path''').fetchall()
+
+
 def search(query='',origin='',kind='',tag='',project='',review='',limit=50,offset=0,scope='all',for_ai=False,document_id=''):
     from app.evidence import ALLOWED
     if scope not in ('archive','all'):raise ValueError('Explicit evidence scope required')
@@ -424,7 +433,10 @@ def search(query='',origin='',kind='',tag='',project='',review='',limit=50,offse
             ts_rank_cd(d.match_vector,to_tsquery('simple',%s),32)*0.5 +
             (SELECT count(*) FROM unnest(%s::text[]) AS token(word) WHERE c.match_vector @@ plainto_tsquery('simple',word) OR d.match_vector @@ plainto_tsquery('simple',word))*2 AS score
             FROM library_chunks c JOIN library_documents d USING(path) LEFT JOIN library_overrides o USING(path)
-            WHERE """+condition+""" AND (c.match_vector @@ to_tsquery('simple',%s) OR d.match_vector @@ to_tsquery('simple',%s)))"""
+            WHERE """+condition+""" AND c.id IN (
+                -- Separate branches let each text index be used; one OR across both tables cannot.
+                SELECT c.id FROM library_chunks c WHERE c.match_vector @@ to_tsquery('simple',%s)
+                UNION SELECT c.id FROM library_documents d JOIN library_chunks c USING(path) WHERE d.match_vector @@ to_tsquery('simple',%s)))"""
         if for_ai:
             sql+=""", diverse AS (SELECT *,row_number() OVER(PARTITION BY coalesce(nullif(source_id,''),document_id::text) ORDER BY score DESC,reviewed DESC,path,start_line) AS source_rank FROM ranked)
                 SELECT * FROM diverse WHERE source_rank<=2"""
@@ -466,17 +478,68 @@ def health(rows=None):
     for path in sorted(paths):
         parts=path.split('/')
         for index in range(1,len(parts)):suffixes['/'.join(parts[index:])].append(path)
+    # Generated index revisions repeat the same links; a result depends only on folder and target.
+    resolved={}
     for row in rows:
+        folder=str(Path(row['path']).parent)
         for issue in row['metadata'].get('issues',[]): issues.append(dict(path=row['path'],**issue))
         if row['content_hash']: hashes[row['content_hash']].append(row['path'])
         for target in row['metadata'].get('links',[]):
-            found=resolve_link(row['path'],target,paths,aliases,suffixes)
+            found=resolved.get((folder,target))
+            if found is None:found=resolved[(folder,target)]=resolve_link(row['path'],target,paths,aliases,suffixes)
             if not found: issues.append(dict(path=row['path'],kind='link',detail='Unresolved link: '+target[:200]))
             elif len(found)>1: issues.append(dict(path=row['path'],kind='ambiguous',detail='Ambiguous link: '+target[:200]))
     for paths in hashes.values():
         if len(paths)>1:
             for p in paths: issues.append(dict(path=p,kind='duplicate',detail='Identical content: '+', '.join(x for x in paths[:9] if x!=p)[:400]))
     return issues
+
+
+_report_lock=threading.Lock()
+_report=None
+_notes={}
+
+
+def catalog_version():
+    """Changes whenever any row that health() reads is added, updated or removed."""
+    with connect() as db:
+        return tuple(db.execute("""SELECT
+            (SELECT (count(*),sum(hashtextextended(ctid::text||xmin::text,0)))::text FROM library_documents) AS documents,
+            (SELECT (count(*),sum(hashtextextended(ctid::text||xmin::text,0)))::text FROM library_path_history) AS history,
+            (SELECT (count(*),sum(hashtextextended(ctid::text||xmin::text,0)))::text FROM library_publications) AS publications""").fetchone().values())
+
+
+def _refresh_notes():
+    """Health inputs for every present note, rereading metadata only for changed rows."""
+    with connect() as db:
+        db.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
+        current=db.execute('SELECT path,content_hash,ctid::text||xmin::text AS version FROM library_documents WHERE present ORDER BY path').fetchall()
+        changed=[r['path'] for r in current if _notes.get(r['path'],{}).get('version')!=r['version']]
+        fetched={r['path']:r for r in db.execute("""SELECT path,metadata->'issues' AS issues,metadata->'links' AS links,
+            coalesce(jsonb_array_length(metadata->'questions'),0) AS questions FROM library_documents WHERE path=ANY(%s)""",(changed,)).fetchall()}
+    rows=[]
+    for row in current:
+        if row['path'] in fetched:
+            note=fetched[row['path']]
+            # Revisions share link text, so interning keeps one copy of each.
+            row.update(questions=note['questions'],metadata={'issues':note['issues'] or [],'links':[sys.intern(x) for x in note['links'] or []]})
+        else:row=_notes[row['path']]
+        rows.append(row)
+    _notes.clear();_notes.update((r['path'],r) for r in rows)
+    return rows
+
+
+def health_report():
+    """Health findings and question count, recomputed only after the catalog changes."""
+    global _report
+    with _report_lock:
+        # Read the version first: a change during the work below forces another refresh.
+        version=catalog_version()
+        if _report is None or _report[0]!=version:
+            rows=_refresh_notes()
+            _report=(version,health(rows),sum(r['questions'] for r in rows))
+        # Callers annotate findings, so the cached ones are never handed out.
+        return dict(issues=[dict(issue) for issue in _report[1]],questions=_report[2])
 
 
 def suggestions(path,rows=None):

@@ -193,5 +193,8 @@ from app.ingestion_routes import router as ingestion_router
 app.include_router(pdf_router)
 app.include_router(ingestion_router)
 
+from app.offsite_routes import router as offsite_router
+app.include_router(offsite_router)
+
 from app.publication_routes import router as publication_router
 app.include_router(publication_router)

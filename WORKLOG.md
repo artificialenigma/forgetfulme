@@ -719,3 +719,39 @@ Next action: restrict backup retention to scheduled timestamp directories so man
 ## 2026-12-21 13:25 Maldives — backup retention limited to scheduled backups
 
 `scripts/backup.sh` cleanup now deletes only folders named like scheduled backups (`YYYYMMDDTHHMMSSZ`) that are older than `BACKUP_RETENTION_DAYS`, and always keeps the newest `BACKUP_KEEP_MIN` (default 7, validated numeric ≥1). Manual folders, keys, `.pending-*` and plain files are never removed. Added `--prune-only` and `BACKUP_DIR` for testing. In the `forgetfulme-db:local` image against a throwaway folder (10 old + 2 new scheduled, 4 old manual folders, an old pending folder and an old file): the 5 oldest scheduled folders were removed, the newest 7 and every manual item remained, a second run removed nothing, and a non-numeric keep value was rejected. `docker compose restart backup` then produced `20261221T081946Z`, healthy, with no other folder removed. The README retention paragraph was updated. Nothing committed.
+
+## 2026-12-22 Maldives — live performance benchmark
+
+Added read-only `scripts/benchmark.py` and the baseline `reports/benchmark-2026-12-22.json`. History, day and capture pages have p95 under 15 ms. Library pages take 2.1-2.9 s (5.8 s with four clients). Overview takes about 17 s and Vault health about 19 s. Two consecutive runs compared without a regression; an artificial 3x slowdown was flagged and small jitter was ignored. A run takes about 95 seconds, mostly the two slow pages.
+
+Cause measured inside the web container: every Overview and Vault health load calls `library.health()`, which resolves 1,410,662 links across 24,839 indexed files with `pathlib` (14.8 s), after `library.documents()` loads every row (1.6 s). Every Library page also calls `documents()`. No app code was changed.
+
+Next action: cache or precompute the health findings, and avoid loading all documents for Library pages; rerun the benchmark against this baseline.
+
+## 2026-12-22 Maldives — slow Overview, Vault health and Library pages fixed
+
+`library.health()` now resolves each distinct folder/target pair once per run. `health_report()` keeps the findings until a row in `library_documents`, `library_path_history` or `library_publications` changes, then rereads metadata only for changed notes. Library, Overview, Vault health, dismiss and wiki pages use the new `catalog()`, which omits note metadata. Library search selects matching sections through separate title and body index lookups. No schema change; no files or revision copies were removed.
+
+Real-data checks: all 325,212 findings matched the previous code, nine searches returned identical rows, and the cached report equalled a full recomputation. Added `scripts/library_health_cache_test.py` (add, edit, hide, delete, caller isolation, title/body search). All 25 default isolated scripts and `concurrent_library_test.py` (1k) passed. Rebuilt and recreated the five app roles only; the previous image is tagged `forgetfulme-app:before-speedup`.
+
+Benchmark p95 before/after: Overview 17,336/442 ms, Vault health 19,020/787 ms, Library browse 2,163/950 ms, Library searches 2,661-2,928/360-635 ms, four-client Library search 5,836/764 ms. No page regressed. See `reports/benchmark-2026-12-22-after-speedup.json`.
+
+Remaining: the first health load after a restart takes about 2.3 s; searches with several very common words still take about 6 s because every match is ranked; generated index revisions keep accumulating (over 16,000 files). Nothing committed.
+
+## 2026-12-22 Maldives — footprint cleanup
+
+User asked to minimize the footprint and approved permanently deleting old index copies and redundant backups.
+
+- Cause of growth: index pages were rebuilt every minute and each change was published as a new immutable file. `publish_index()` now updates navigation pages in place; edited, reviewed or imported pages are left alone. Original index pages, previously stale, are current again.
+- `scripts/prune_index_revisions.py` removed 17,534 verified-unedited, unreferenced copies, their index entries and 17,299 history records. All 8,822 other vault files had identical SHA-256 before and after; visits (11,432) and captures (10,030) unchanged. After VACUUM FULL the database went from 1,458 MB to 352 MB. The first attempt did not run because of a shell quoting mistake; it changed no data.
+- Deleted backups: `20261221T081038Z`, `pre-timeline-20261221-120656`, `upgrade-2026-12-21-115512`, `upgrade-2026-12-21-132044`, and the undecryptable `recovery-20261010T085510587175Z.aesgcm`. Kept `20261222T073059Z` (before cleanup) and `20261222T073645Z` (after). Retention is now 7 days with at least 7 backups kept.
+- Removed 33 unreferenced `forgetfulme-test` image tags; documented and unexplained ones were kept.
+- Added `scripts/index_publication_test.py`; all 26 default isolated scripts passed.
+
+Remaining: no off-Mac backup exists, and restarting the backup service always creates another backup. Nothing committed.
+
+## 2026-12-22 Maldives — backup destination setting
+
+Added **Backup destination** (`/settings/backup`), `app/offsite.py`, `app/offsite_routes.py` and the `offsite` Compose service. The user enters a WebDAV or S3-compatible address; each scheduled backup plus `.env` is encrypted with GnuPG (AES-256), uploaded, read back and hash-checked, with a chosen number of copies kept. New tables: `offsite_settings`, `offsite_copies`. The app image now installs `gnupg`. The service mounts backups and `.env` read-only and has only `DAC_READ_SEARCH`.
+
+`scripts/offsite_test.py` covers the published AWS signing example, address rules, encrypted secrets, exact restore, damage detection, retention, unrelated files, corrupt/redirect/missing/full failures, credential isolation after an address change, and S3. All 27 default isolated scripts passed. A real 261 MB backup was encrypted, decrypted and byte-compared, and its database restored into a disposable PostgreSQL with 11,432 visits. Deployed; no destination is configured and nothing has been sent anywhere. No real WebDAV or S3 provider has been tested yet. Nothing committed.

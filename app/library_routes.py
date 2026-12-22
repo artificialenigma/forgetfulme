@@ -33,8 +33,8 @@ def select(name,label,values,current):
 
 
 def summary():
-    rows=library.documents(); issues=library.health(rows)
-    return dict(notes=len(rows),searchable=sum(r['searchable'] and not r['excluded'] for r in rows),imported=sum(r['display_origin']=='imported' and r['kind']!='attachment' for r in rows),issues=len(issues),questions=sum(len(r['metadata'].get('questions',[])) for r in rows),reviewed=sum(r['effective_reviewed'] for r in rows),generated=sum(r['display_origin']=='generated' for r in rows))
+    rows=library.catalog();report=library.health_report()
+    return dict(notes=len(rows),searchable=sum(r['searchable'] and not r['excluded'] for r in rows),imported=sum(r['display_origin']=='imported' and r['kind']!='attachment' for r in rows),issues=len(report['issues']),questions=report['questions'],reviewed=sum(r['effective_reviewed'] for r in rows),generated=sum(r['display_origin']=='generated' for r in rows))
 
 
 @router.get('/library',response_class=HTMLResponse)
@@ -42,7 +42,7 @@ def browse(request:Request):
     q=request.query_params.get('q','')[:1000];filters={k:request.query_params.get(k,'')[:100] for k in ('origin','kind','tag','project','review')}
     try:page=max(1,min(10000,int(request.query_params.get('page','1'))))
     except ValueError:page=1
-    rows=library.documents()
+    rows=library.catalog()
     hits=library.search(q,**filters,limit=31,offset=(page-1)*30)
     body='<section class="panel content-panel"><h2>Your knowledge library</h2><p>Search imported notes and browsing captures locally. AI is only used when you explicitly ask a question.</p><p><a href="/library/health">Vault health</a> · <a href="/library/questions">Research questions</a> · <a href="/vault/wiki">Ask AI</a></p>'
     body+=f'<p>{sum(r["display_origin"]=="generated" for r in rows):,} generated navigation/history files · {sum(r["display_origin"]=="imported" and r["kind"]!="attachment" for r in rows):,} imported notes</p>'
@@ -153,14 +153,15 @@ async def accept_connection(request:Request):
 
 @router.get('/library/health',response_class=HTMLResponse)
 def vault_health(request:Request):
-    rows=library.documents();issues=library.health(rows);kind=request.query_params.get('kind','')
+    issues=library.health_report()['issues'];rows=library.catalog();kind=request.query_params.get('kind','')
     indexed={r['path']:r for r in rows}
     try:page=max(1,min(10000,int(request.query_params.get('page','1'))))
     except ValueError:page=1
     with connect() as db:dismissed={(str(r['document_id']),r['revision'],r['finding']) for r in db.execute('SELECT * FROM library_health_dismissals').fetchall()}
     visible=[]
     for issue in issues:
-        row=indexed[issue['path']]
+        row=indexed.get(issue['path'])
+        if row is None:continue  # Removed between the two reads.
         finding=hashlib.sha256((issue['kind']+'\0'+issue['detail']).encode()).hexdigest()
         issue['finding']=finding
         hidden_issue=(str(row['document_id']),row['content_hash'],finding) in dismissed
@@ -397,9 +398,9 @@ async def remove_connection(request:Request):
 @router.post('/library/health/dismiss')
 async def dismiss_finding(request:Request):
     data=await form(request);path=data.get('path',[''])[0];finding=data.get('finding',[''])[0];action=data.get('action',[''])[0]
-    rows=library.documents();row=next((r for r in rows if r['path']==path),None)
+    issues=library.health_report()['issues'];rows=library.catalog();row=next((r for r in rows if r['path']==path),None)
     if not row or action not in ('dismiss','reopen'):raise HTTPException(400,'Unknown finding')
-    known={hashlib.sha256((i['kind']+'\0'+i['detail']).encode()).hexdigest() for i in library.health(rows) if i['path']==path}
+    known={hashlib.sha256((i['kind']+'\0'+i['detail']).encode()).hexdigest() for i in issues if i['path']==path}
     if finding not in known:raise HTTPException(409,'Finding changed; reload vault health')
     with connect() as db:
         if action=='dismiss':db.execute('INSERT INTO library_health_dismissals(document_id,revision,finding) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING',(row['document_id'],row['content_hash'],finding))

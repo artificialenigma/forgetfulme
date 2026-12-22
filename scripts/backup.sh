@@ -2,7 +2,7 @@
 set -eu
 umask 077
 interval="${BACKUP_INTERVAL_SECONDS:-86400}"
-retention="${BACKUP_RETENTION_DAYS:-14}"
+retention="${BACKUP_RETENTION_DAYS:-7}"
 keep="${BACKUP_KEEP_MIN:-7}"
 case "$interval" in ''|*[!0-9]*) exit 1;; esac
 case "$retention" in ''|*[!0-9]*) exit 1;; esac

@@ -18,7 +18,8 @@ DEFAULT_TESTS = [
     'wiki_test.py', 'answer_outcomes_test.py', 'page_scraper_test.py', 'crawl4ai_client_test.py',
     'vault_import_test.py', 'device_readiness_test.py', 'ai_provider_test.py', 'obsidian_export_test.py',
     'library_smoke_test.py', 'workflow_test.py', 'worker_fairness_test.py', 'index_restart_test.py', 'ui_shell_test.py',
-    'timeline_test.py',
+    'timeline_test.py', 'library_health_cache_test.py', 'index_publication_test.py',
+    'offsite_test.py',
 ]
 SERVICES = {'test-db', 'test-init', 'test-web', 'test-runner'}
 VOLUMES = {'test_database', 'test_vault', 'test_content'}

@@ -45,9 +45,26 @@ The database-backed queue does not need Redis. Additive migrations preserve brow
 
 ## Backups and restore
 
-The backup service creates a PostgreSQL custom-format dump and compressed content, vault, and Obsidian settings archives at startup and every 24 hours. Completed backups are written to `./backups/<UTC timestamp>/`; partial backups are not published. Retention only applies to these scheduled `YYYYMMDDTHHMMSSZ` folders: ones older than `BACKUP_RETENTION_DAYS` (default 14) are deleted, but the newest `BACKUP_KEEP_MIN` (default 7) are always kept, so restarting after a long outage cannot wipe them all. Manual folders and files in `backups/` (upgrade baselines, recovery sets, keys) are never deleted automatically; remove them yourself when no longer needed. Before 2026-12-21 the cleanup deleted every folder older than 14 days, including manual ones. Failures retry after 60 seconds. Dump readability is checked during backup, and the smoke test performs an actual restore into a disposable database.
+The backup service creates a PostgreSQL custom-format dump and compressed content, vault, and Obsidian settings archives at startup and every 24 hours. Completed backups are written to `./backups/<UTC timestamp>/`; partial backups are not published. Retention only applies to these scheduled `YYYYMMDDTHHMMSSZ` folders: ones older than `BACKUP_RETENTION_DAYS` (default 7) are deleted, but the newest `BACKUP_KEEP_MIN` (default 7) are always kept, so restarting after a long outage cannot wipe them all. Manual folders and files in `backups/` (upgrade baselines, recovery sets, keys) are never deleted automatically; remove them yourself when no longer needed. Before 2026-12-21 the cleanup deleted every folder older than 14 days, including manual ones. Failures retry after 60 seconds. Dump readability is checked during backup, and the smoke test performs an actual restore into a disposable database.
 
 Copy backups to a separate device or storage service: backups on the same server do not protect against losing that server. Database and file captures are sequential; use the scoped quiesced recovery snapshot for a final migration set; it includes environment/crawler/proxy/archive state beyond the scheduled job.
+
+### Copies outside this computer
+
+Open **Backup destination** (`/settings/backup`) and enter an address to save to:
+
+- **WebDAV folder**: the `https://` address of an existing folder (Nextcloud, Synology and similar).
+- **S3-compatible storage**: the endpoint followed by the bucket, such as `https://s3.us-west-004.backblazeb2.com/my-bucket` (Backblaze B2, Cloudflare R2, AWS). Leave the region blank unless your provider names one that is not in the address.
+
+Browser sharing links (Google Drive, Dropbox, iCloud) and plain `http://` addresses are refused. The `offsite` service encrypts the newest complete backup together with `.env`, uploads it, reads it back to compare its SHA-256, then removes its own copies beyond the number you chose. It never deletes files it did not send. Failures are explained on the page, shown on the Overview and retried hourly; the Overview also warns after three days without a copy. Redirects are not followed, and changing the address or username discards the saved storage password.
+
+Storage and encryption passwords are stored encrypted using a key derived from `ADMIN_PASSWORD`; re-enter both if you change it. **Keep the encryption password somewhere outside this computer.** Copies are standard OpenPGP files, so any computer with GnuPG can open one:
+
+```sh
+gpg -d forgetfulme-DATE.tar.gpg | tar -xf -
+```
+
+That produces the same archives as a local backup plus `settings.env`; then follow the recovery steps below.
 
 For a database recovery, stop writers and choose a verified backup directory:
 
@@ -151,6 +168,27 @@ curl -X POST http://localhost:8080/api/notes \
 ```
 
 `noted_at` is optional (default: now) and needs a timezone. Notes are stored in the `day_notes` table, are included in database backups, and are not sent to AI or exported to Obsidian yet. Revoking a device token also stops it adding notes. `scripts/timeline_test.py` covers search, the day view, notes, CSRF and escaping in the isolated harness.
+
+### Generated index pages
+
+Home, library, website and history index pages are updated in place, so there is one current copy of each. A page you edit or mark `reviewed: true` is left as it is and no longer updated. Captured pages and summaries still keep separate immutable revisions. Copies left by older versions can be listed, then removed, with:
+
+```sh
+docker compose exec -T worker python - < scripts/prune_index_revisions.py
+docker compose exec -T worker python - --apply < scripts/prune_index_revisions.py
+```
+
+Removal is permanent, so take a backup first. Local scheduled backups do not include `.env`; keep a separate private copy, because saved keys need its original administrator password. Outside copies do include it.
+
+### Performance benchmark
+
+With the stack running, `scripts/benchmark.py` signs in and times 16 pages, then repeats three of them with four clients at once. It also records stored-data counts, page-capture progress and container memory. It only loads pages; it changes nothing. Reports contain timings and counts, never URLs, titles or note text.
+
+```sh
+python3 scripts/benchmark.py --report reports/benchmark-new.json --compare reports/benchmark-2026-12-22-after-cleanup.json
+```
+
+A page counts as regressed when its p95 is over 1.5 times the baseline and more than 50 ms slower; the command then exits 1. Each page gets up to 20 timed loads or about 3 seconds, and pages over 10 seconds are timed once, so p95 for slow pages rests on very few samples. Background workers keep running during the test. Compare reports from the same machine only. The synthetic retrieval benchmarks in `scripts/run_isolated_tests.py --benchmark` remain separate.
 
 ### Automatic Obsidian delivery
 
